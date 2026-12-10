@@ -122,6 +122,12 @@ export class TourController extends EventTarget {
 
   #onArrive(stop, distance) {
     const { autoplay, vibrate } = this.store.state.settings;
+    // Paths double back: walking past a mural you've already heard stays quiet
+    // (tap Play on its page to hear it again).
+    if (this.store.isVisited(stop.id)) {
+      this.#emit('arrive', { stop, distance, outcome: 'revisit' });
+      return;
+    }
     let outcome = 'manual';
     // Stories never interrupt each other: if the guide is mid-sentence (including
     // the welcome, which ends by pointing at stop 1), the new story waits its turn.

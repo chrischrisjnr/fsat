@@ -15,6 +15,9 @@ A native **iOS and Android app** (Capacitor), with the same code also running as
 - **Geofenced auto-play.** Uses device location with hysteresis (enter at 22 m, leave at 40 m),
   so GPS jitter can't retrigger a story. Fixes worse than ±60 m are ignored, and where murals are
   close together only the nearest one triggers.
+- **Real walking route.** The path on the map (and the demo walker) follows footpaths, laneways
+  and crossings, routed once from OpenStreetMap and shipped with the app, so it works offline.
+  Walking back past a mural you've already heard stays quiet.
 - **Stories queue, never interrupt.** In dense spots (Thompson Lane, the Station St car park) the
   next story waits until the current one finishes, and it's dropped if you walk away first.
 - **Demo walk.** A simulated walker follows the route at 1–16× speed and pauses at each mural
@@ -71,7 +74,11 @@ until it runs inside the app (`Capacitor.isNativePlatform()`).
 | --- | --- | --- |
 | Tour text, coordinates, credits | `data/tour.json` | edit by hand |
 | Narration MP3s | `public/audio/` | `python3 scripts/tts.py --model kokoro-v1.0.onnx --voices voices-v1.0.bin` |
+| Walking path between stops | `src/data/walk.json` | `npm run route` (after moving or reordering stops) |
 | Responsive WebP photos | `public/img/murals/` | `node scripts/build-images.mjs <source-photo-dir>` |
+
+A stop can set its own trigger `radius` in metres in `tour.json`. The rooftop water tower uses 15 m
+so it doesn't fire from Station Street below.
 
 Narration is synthesised locally with [Kokoro](https://github.com/thewh1teagle/kokoro-onnx), an
 open-weight TTS model (`pip install kokoro-onnx soundfile`, plus ffmpeg). The script re-voices only
@@ -80,6 +87,7 @@ the stops whose text changed.
 ## Code map
 
 - `src/lib/geo.js`: haversine, bearing and the `GeofenceEngine` (pure, unit-tested)
+- `src/lib/walk-path.js`: joins the routed legs into one path (falls back to straight lines if `walk.json` is stale)
 - `src/lib/position.js`: browser GPS, native background GPS and the simulated walker
 - `src/native/bridge.js`: haptics, keep-awake, status bar, splash, Android back button
 - `src/lib/audio-guide.js`: a single unlocked `<audio>` element, plus a queue and Media Session
@@ -89,6 +97,8 @@ the stops whose text changed.
 
 ## Credits and caveats
 
+- Walking route: [OpenStreetMap](https://www.openstreetmap.org/copyright) data (ODbL) via the FOSSGIS
+  foot router at routing.openstreetmap.de.
 - Murals by the artists named on each stop, commissioned through Frankston City Council's festival.
 - Photos: World Street Art Hunter via [Street Art Cities](https://streetartcities.com/cities/frankston-vic).
   They are used here for a non-commercial demo. Get permission from the photographer and the artists

@@ -202,6 +202,7 @@
     },
     {
       "id": "water-tower",
+      "radius": 15,
       "title": "Untitled (Rooftop water tower)",
       "artist": "Benjamin Knock",
       "artistHandle": "@K_N_O_C_K",

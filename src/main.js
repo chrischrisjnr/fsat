@@ -227,11 +227,13 @@ tour.addEventListener('progress', () => {
   if (current.name === 'murals') render();
 });
 tour.addEventListener('arrive', ({ detail: { stop, outcome } }) => {
+  if (outcome === 'revisit') return; // walking back past a heard mural: not progress
   lastArrivedId = stop.id;
   const messages = {
     playing: ['Arrived', `${stop.title}, by ${stop.artist}. Your guide is speaking.`],
     queued: ['Up next', `${stop.title}. It plays when the current story finishes.`],
     duplicate: null,
+    revisit: null, // already heard: no toast, no replay
     manual: ['Arrived', `${stop.title}, by ${stop.artist}.`],
   };
   const m = messages[outcome];

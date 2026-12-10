@@ -12,7 +12,8 @@
     "app:assets": "node scripts/build-app-assets.mjs && capacitor-assets generate --ios --android --iconBackgroundColor '#f6f4ef' --splashBackgroundColor '#f6f4ef' --iconBackgroundColorDark '#f6f4ef' --splashBackgroundColorDark '#f6f4ef'",
     "app:sync": "vite build && cap sync",
     "app:android": "vite build && cap sync android && cap open android",
-    "app:ios": "vite build && cap sync ios && cap open ios"
+    "app:ios": "vite build && cap sync ios && cap open ios",
+    "route": "NODE_USE_ENV_PROXY=1 node scripts/build-walking-route.mjs"
   },
   "repository": {
     "type": "git",

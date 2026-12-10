@@ -21,13 +21,12 @@ export class TourMap {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     }).addTo(this.#map);
 
-    L.polyline(route.map((p) => [p.lat, p.lng]), {
-      color: '#0f0f0f',
-      weight: 3,
-      opacity: 0.9,
-      dashArray: '1 7',
-      lineCap: 'square',
-    }).addTo(this.#map);
+    // The walking path along real footpaths: an ink line on a paper casing, so
+    // it reads over the grey streets and stays clean where the path doubles back.
+    const line = route.map((p) => [p.lat, p.lng]);
+    const style = { interactive: false, lineJoin: 'round', lineCap: 'round' };
+    L.polyline(line, { ...style, color: '#f6f4ef', weight: 7, opacity: 0.95 }).addTo(this.#map);
+    L.polyline(line, { ...style, color: '#0f0f0f', weight: 3 }).addTo(this.#map);
 
     for (const stop of stops) {
       const marker = L.marker([stop.lat, stop.lng], {

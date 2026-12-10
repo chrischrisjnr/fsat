@@ -2,7 +2,9 @@
 import tour from '../../data/tour.json';
 import images from './images.json';
 import audio from './audio.json';
-import { distance, pathLength } from '../lib/geo.js';
+import walk from './walk.json';
+import { distance } from '../lib/geo.js';
+import { buildWalkPath } from '../lib/walk-path.js';
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -28,8 +30,12 @@ export const stops = tour.stops.map((stop, index) => ({
 
 export const stopById = (id) => stops.find((s) => s.id === id);
 
-/** Walking route: start point then each stop in order. */
-export const route = [tour.start, ...stops];
+/**
+ * The walking route: from the start, along footpaths and laneways, through each
+ * stop in order. Stops appear in it as themselves (with their id).
+ */
+const walkPath = buildWalkPath(tour.start, stops, walk);
+export const route = walkPath.path;
 
 export const meta = {
   id: tour.id,
@@ -38,7 +44,8 @@ export const meta = {
   start: tour.start,
   intro: tour.intro,
   outro: tour.outro,
-  lengthMetres: pathLength(route),
+  lengthMetres: walkPath.metres,
+  routed: walkPath.routed,
 };
 
 /** The next unvisited stop in route order after `fromId` (or the first unvisited). */

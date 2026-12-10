@@ -55,10 +55,15 @@ export const pathLength = (points) =>
  *   (still reported, so the UI can show "waiting for GPS").
  * - When several fences overlap (Thompson Lane is dense!), only the nearest
  *   stop is entered on any given fix.
+ * - A stop may set its own `radius` (metres) where the default doesn't fit,
+ *   e.g. a rooftop mural that shouldn't fire from the street below.
  */
 export class GeofenceEngine {
   constructor(stops, { enterRadius = 22, exitRadius = 40, maxAccuracy = 60, accuracySlack = 12 } = {}) {
     if (exitRadius <= enterRadius) throw new RangeError('exitRadius must exceed enterRadius');
+    for (const s of stops) {
+      if (s.radius != null && !(s.radius > 0 && s.radius < exitRadius)) throw new RangeError(`${s.id}: radius must be between 0 and exitRadius`);
+    }
     this.stops = stops;
     this.opts = { enterRadius, exitRadius, maxAccuracy, accuracySlack };
     this.inside = new Set();
@@ -89,9 +94,9 @@ export class GeofenceEngine {
       }
     }
 
-    const radius = enterRadius + Math.min(accuracy / 2, accuracySlack);
+    const slack = Math.min(accuracy / 2, accuracySlack);
     const candidate = this.stops
-      .filter((s) => !this.inside.has(s.id) && distances.get(s.id) <= radius)
+      .filter((s) => !this.inside.has(s.id) && distances.get(s.id) <= (s.radius ?? enterRadius) + slack)
       .sort((a, b) => distances.get(a.id) - distances.get(b.id))[0];
     if (candidate) {
       this.inside.add(candidate.id);

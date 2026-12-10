@@ -2,9 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { distance, bearing, compassPoint, formatDistance, lerp, GeofenceEngine } from '../src/lib/geo.js';
+import { buildWalkPath } from '../src/lib/walk-path.js';
 
 const tour = JSON.parse(readFileSync(new URL('../data/tour.json', import.meta.url)));
 const stops = tour.stops;
+const walk = JSON.parse(readFileSync(new URL('../src/data/walk.json', import.meta.url)));
 
 // Move `metres` from point p on a given bearing (small-distance approximation).
 const offset = (p, metres, deg) => {
@@ -105,17 +107,49 @@ test('tour data: every stop is in central Frankston and unique', () => {
   }
 });
 
-test('tour data: walking the route in order triggers every stop exactly once', () => {
+test('walking path: routed legs match the tour and run through every stop', () => {
+  const { path, routed, metres } = buildWalkPath(tour.start, stops, walk);
+  assert.ok(routed, 'walk.json is stale: run npm run route');
+  const ids = path.filter((p) => p.id).map((p) => p.id);
+  assert.deepEqual(ids, stops.map((s) => s.id), 'stops appear in order, once each');
+  // Footpaths are longer than straight lines, but not absurdly so.
+  const straight = [tour.start, ...stops].slice(1).reduce((sum, s, i) => sum + distance(i ? stops[i - 1] : tour.start, s), 0);
+  assert.ok(metres >= straight && metres < straight * 2.5, `${metres} m vs ${Math.round(straight)} m straight`);
+  // No teleporting: consecutive vertices are close together.
+  for (let i = 1; i < path.length; i++) assert.ok(distance(path[i - 1], path[i]) < 250, `gap at vertex ${i}`);
+});
+
+test('walking path: falls back to straight lines when walk.json is stale', () => {
+  const stale = { ...walk, legs: walk.legs.slice(1) };
+  const warn = console.warn;
+  console.warn = () => {};
+  const { path, routed } = buildWalkPath(tour.start, stops, stale);
+  console.warn = warn;
+  assert.equal(routed, false);
+  assert.equal(path.length, stops.length + 1);
+});
+
+test('tour data: walking the real path triggers every stop exactly once', () => {
   const fence = new GeofenceEngine(stops);
-  const route = [tour.start, ...stops];
+  const { path } = buildWalkPath(tour.start, stops, walk);
   const entered = [];
-  for (let i = 0; i < route.length - 1; i++) {
-    const len = distance(route[i], route[i + 1]);
+  for (let i = 0; i < path.length - 1; i++) {
+    const len = distance(path[i], path[i + 1]);
     for (let m = 0; m <= len; m += 2) {
-      const p = lerp(route[i], route[i + 1], m / len);
+      const p = lerp(path[i], path[i + 1], len ? m / len : 0);
       for (const e of fence.update({ ...p, accuracy: 6 }).events) if (e.type === 'enter') entered.push(e.stop.id);
     }
   }
-  // Every stop should be triggered; order may differ slightly in dense clusters.
-  assert.deepEqual([...new Set(entered)].sort(), stops.map((s) => s.id).sort());
+  // First arrivals come in tour order (the narration says "Stop ten", "Stop eleven"…).
+  assert.deepEqual([...new Set(entered)], stops.map((s) => s.id));
+  // Paths can double back (down the Station St ramp after the rooftop), so a stop
+  // may be re-entered later; TourController keeps a heard stop silent.
+});
+
+test('geofence: a stop can override the trigger radius', () => {
+  const tower = { id: 'roof', lat: -38.14, lng: 145.12, radius: 10 };
+  const fence = new GeofenceEngine([tower]);
+  assert.equal(fence.update({ ...offset(tower, 18, 0), accuracy: 4 }).events.length, 0, '18 m: outside a 10 m fence');
+  assert.equal(fence.update({ ...offset(tower, 8, 0), accuracy: 4 }).events[0]?.type, 'enter');
+  assert.throws(() => new GeofenceEngine([{ ...tower, radius: 50 }]), RangeError);
 });
