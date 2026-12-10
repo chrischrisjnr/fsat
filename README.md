@@ -5,7 +5,7 @@ A proof-of-concept, location-triggered audio walking tour of the murals painted 
 It works like an audio guide in a gallery: walk the route, and as you come within about
 20 m of a mural, its story starts to play.
 
-Built as an installable PWA on [Mozilla Protocol](https://protocol.mozilla.org/).
+Built as an installable PWA in the Automono design language: paper and ink, 1.5px rules, square corners, Fjalla One headlines over Instrument Serif body copy, monospace edge codes. The only colour on screen is the street art.
 
 ## Features
 
@@ -52,7 +52,7 @@ the stops whose text changed.
 - `src/lib/position.js`: device GPS and simulated walker
 - `src/lib/audio-guide.js`: a single unlocked `<audio>` element, plus a queue and Media Session
 - `src/lib/tour-controller.js`: position → geofence → narration
-- `src/ui/views.js`: Protocol-based templates; `src/styles/main.scss`: Protocol tokens and components
+- `src/ui/views.js`: templates; `src/styles/main.css`: Automono tokens and components (fonts in `public/fonts`, OFL)
 - `public/sw.js`: offline caching (including byte-range responses for cached audio)
 
 ## Credits and caveats

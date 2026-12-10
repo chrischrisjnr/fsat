@@ -1,4 +1,4 @@
-import './styles/main.scss';
+import './styles/main.css';
 
 import { stops, route, meta, stopById, nextStop, imageSet, audioSrc } from './data/tour.js';
 import { AudioGuide } from './lib/audio-guide.js';
@@ -48,7 +48,7 @@ let lastArrivedId = null;
 let current = { name: null, cleanup: null };
 
 const routes = {
-  '': () => mount('home', V.homeView({ meta, stops, hero: imageSet('hard-thirteen-0') })),
+  '': () => mount('home', V.homeView({ meta, stops, hero: imageSet('hard-thirteen-0'), heroStop: stopById('hard-thirteen') })),
   murals: () => mount('murals', V.muralsView({ stops, ctx: ctx(), meta })),
   about: () => mount('about', V.aboutView({ settings: store.state.settings, offline: '' })),
   stop: (id) => {
@@ -154,7 +154,7 @@ function updateLiveDistance() {
   el.hidden = !Number.isFinite(d);
   if (Number.isFinite(d)) {
     const s = stopById(el.dataset.distanceFor);
-    el.textContent = d < 25 ? 'You are here' : `${Math.round(d)} m away, to the ${compassPoint(bearing(tour.fix, s))}`;
+    el.textContent = d < 25 ? '● YOU ARE HERE' : `${Math.round(d)} M ▸ ${compassPoint(bearing(tour.fix, s)).toUpperCase()}`;
   }
 }
 
@@ -168,7 +168,9 @@ function refreshPlayer() {
 }
 
 function refreshProgress() {
-  const scrub = playerEl.querySelector('.fsaw-scrub');
+  const tc = playerEl.querySelector('[data-timecode]');
+  if (tc) tc.textContent = V.formatTimecode(guide.currentTime, guide.duration);
+  const scrub = playerEl.querySelector('.scrub');
   if (!scrub || scrub.matches(':active')) return;
   const pct = guide.duration ? (guide.currentTime / guide.duration) * 100 : 0;
   scrub.value = pct;
@@ -181,7 +183,7 @@ function refreshStopButton() {
   if (!btn) return;
   const on = guide.current?.id === btn.dataset.id && guide.playing;
   btn.setAttribute('aria-pressed', on);
-  btn.querySelector('span').textContent = on ? 'Pause story' : 'Play story';
+  btn.querySelector('[data-label]').textContent = on ? 'Pause' : 'Play';
   btn.querySelector('svg').outerHTML = toString(on ? icons.pause() : icons.play());
 }
 
@@ -218,16 +220,16 @@ tour.addEventListener('progress', () => {
 tour.addEventListener('arrive', ({ detail: { stop, outcome } }) => {
   lastArrivedId = stop.id;
   const messages = {
-    playing: ['You’ve arrived:', `${stop.title} by ${stop.artist}. Your guide is speaking.`],
-    queued: ['Up next:', `${stop.title}. It will play when the current story finishes.`],
+    playing: ['Arrived', `${stop.title}, by ${stop.artist}. Your guide is speaking.`],
+    queued: ['Up next', `${stop.title}. It plays when the current story finishes.`],
     duplicate: null,
-    manual: ['You’ve arrived:', `${stop.title} by ${stop.artist}.`],
+    manual: ['Arrived', `${stop.title}, by ${stop.artist}.`],
   };
   const m = messages[outcome];
   if (m) {
     toast({
-      tone: 'success',
       title: m[0],
+      edge: `STOP ${String(stop.number).padStart(2, '0')}`,
       body: m[1],
       actions: [
         { label: 'View mural', href: `#/stop/${stop.id}` },
@@ -251,10 +253,10 @@ for (const ev of ['state', 'queue']) {
 }
 guide.addEventListener('progress', refreshProgress);
 guide.addEventListener('blocked', ({ detail }) =>
-  toast({ tone: 'warning', title: 'Tap to listen.', body: `Your browser paused “${detail.item.title}”.`, actions: [{ label: 'Play', action: 'toggle' }] }),
+  toast({ tone: 'alert', title: 'Tap to listen', edge: 'PAUSED', body: `Your browser paused “${detail.item.title}”.`, actions: [{ label: 'Play', action: 'toggle' }] }),
 );
 guide.addEventListener('error', ({ detail }) =>
-  toast({ tone: 'error', title: 'Audio unavailable.', body: `We couldn't load the story for “${detail.item.title}”. Check your connection.` }),
+  toast({ tone: 'alert', title: 'Audio unavailable', edge: 'ERROR', body: `We couldn't load the story for “${detail.item.title}”. Check your connection.` }),
 );
 store.addEventListener('change', refreshTourPanel);
 
@@ -263,7 +265,7 @@ store.addEventListener('change', refreshTourPanel);
 const actions = {
   'start-gps': async () => {
     if (!('geolocation' in navigator)) {
-      return toast({ tone: 'error', title: 'No location support.', body: 'This browser can’t share your location. Try the demo walk instead.' });
+      return toast({ tone: 'alert', title: 'No location support', edge: 'GPS ○ OFF', body: 'This browser can’t share your location. Try the demo walk instead.' });
     }
     await tour.start({ demo: false });
     navigate('#/tour');
@@ -306,11 +308,11 @@ const actions = {
     const status = main.querySelector('[data-region="offline"]');
     el.disabled = true;
     try {
-      status.textContent = 'Saving…';
-      const res = await precacheAll((done, total) => (status.textContent = `Saving… ${done}/${total}`));
-      status.textContent = `Saved ${res} files. You're ready to walk offline.`;
+      status.textContent = 'DEVELOPING…';
+      const res = await precacheAll((done, total) => (status.textContent = `DEVELOPING ▸ ${done} / ${total}`));
+      status.textContent = `● SAVED ▸ ${res} FILES ▸ READY OFFLINE`;
     } catch (err) {
-      status.textContent = `Couldn't save for offline use (${err.message}).`;
+      status.textContent = `○ NOT SAVED ▸ ${err.message.toUpperCase()}`;
     } finally {
       el.disabled = false;
     }

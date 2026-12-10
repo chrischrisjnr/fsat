@@ -16,16 +16,17 @@ export class TourMap {
       tap: true,
     });
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      className: 'map-tiles', // desaturated in CSS: a black & white print of the city
       maxZoom: 19,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     }).addTo(this.#map);
 
     L.polyline(route.map((p) => [p.lat, p.lng]), {
-      color: '#7542e5',
-      weight: 4,
-      opacity: 0.7,
-      dashArray: '2 8',
-      lineCap: 'round',
+      color: '#0f0f0f',
+      weight: 3,
+      opacity: 0.9,
+      dashArray: '1 7',
+      lineCap: 'square',
     }).addTo(this.#map);
 
     for (const stop of stops) {
@@ -48,9 +49,9 @@ export class TourMap {
   #icon(number, state) {
     return L.divIcon({
       className: '',
-      html: `<span class="fsaw-pin fsaw-pin--${state}" aria-hidden="true">${number}</span>`,
-      iconSize: [32, 32],
-      iconAnchor: [16, 16],
+      html: `<span class="fsaw-pin fsaw-pin--${state}" aria-hidden="true">${state === 'visited' ? '✓' : String(number).padStart(2, '0')}</span>`,
+      iconSize: [30, 30],
+      iconAnchor: [15, 15],
     });
   }
 
@@ -62,7 +63,7 @@ export class TourMap {
   setPosition(fix) {
     const ll = [fix.lat, fix.lng];
     if (!this.#me) {
-      this.#accuracy = L.circle(ll, { radius: fix.accuracy, color: '#0060df', weight: 1, fillOpacity: 0.1, interactive: false }).addTo(this.#map);
+      this.#accuracy = L.circle(ll, { radius: fix.accuracy, color: '#0f0f0f', weight: 1, fillOpacity: 0.08, dashArray: '2 3', interactive: false }).addTo(this.#map);
       this.#me = L.marker(ll, {
         icon: L.divIcon({ className: '', html: '<span class="fsaw-me" aria-hidden="true"></span>', iconSize: [20, 20], iconAnchor: [10, 10] }),
         interactive: false,

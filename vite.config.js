@@ -3,7 +3,6 @@ import { fileURLToPath } from 'node:url';
 import { readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 
-const protocolDir = fileURLToPath(new URL('./node_modules/@mozilla-protocol/core/protocol', import.meta.url));
 const publicDir = fileURLToPath(new URL('./public', import.meta.url));
 
 /** Recursively list files in public/ so the service worker can precache them. */
@@ -40,20 +39,6 @@ function precacheManifest() {
 }
 
 export default defineConfig({
-  resolve: {
-    alias: { '~protocol': protocolDir },
-  },
-  css: {
-    preprocessorOptions: {
-      scss: {
-        api: 'modern-compiler',
-        loadPaths: [fileURLToPath(new URL('./node_modules', import.meta.url))],
-        // Protocol's Sass emits a few deprecation warnings we can't fix upstream.
-        quietDeps: true,
-        silenceDeprecations: ['import', 'global-builtin', 'color-functions'],
-      },
-    },
-  },
   build: {
     target: 'es2020',
     assetsInlineLimit: 0,
