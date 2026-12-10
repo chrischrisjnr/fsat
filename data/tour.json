@@ -1,6 +1,6 @@
 {
   "id": "frankston-street-art-walk",
-  "title": "Frankston Street Art Walk",
+  "title": "Frankston Street Art Walking Tours",
   "subtitle": "An audio-guided walk through the murals of the Frankston Street Art Festival",
   "start": {
     "name": "Frankston Library forecourt",
@@ -11,7 +11,7 @@
   "intro": {
     "id": "intro",
     "title": "Welcome to the walk",
-    "narration": "Welcome to the Frankston Street Art Walk. Before we begin, we acknowledge the Bunurong people, the Traditional Custodians of the land and waters we are walking on, and pay our respects to their Elders past and present. Since 2018, Frankston's street art festival, which began life as The Big Picture Fest, has invited local, interstate and international artists to paint the walls of the city centre. Today there are close to a hundred murals hidden in its laneways, car parks and shopfronts, and the city's walking tours have twice won gold for Best Street Art Tour at the Australian Street Art Awards. This walk takes in fifteen of them over about two kilometres. You don't need to touch your phone. Just walk, and as you approach each mural, its story will begin to play automatically. We start right here, at the Frankston Library on Playne Street. Look up at the front wall of the library."
+    "narration": "Welcome to Frankston Street Art Walking Tours. Before we begin, we acknowledge the Bunurong people, the Traditional Custodians of the land and waters we are walking on, and pay our respects to their Elders past and present. Since 2018, Frankston's street art festival, which began life as The Big Picture Fest, has invited local, interstate and international artists to paint the walls of the city centre. Today there are close to a hundred murals hidden in its laneways, car parks and shopfronts, and the city's walking tours have twice won gold for Best Street Art Tour at the Australian Street Art Awards. This walk takes in fifteen of them over about two kilometres. You don't need to touch your phone. Just walk, and as you approach each mural, its story will begin to play automatically. We start right here, at the Frankston Library on Playne Street. Look up at the front wall of the library."
   },
   "outro": {
     "id": "outro",

@@ -3,6 +3,7 @@
 import { html } from '../lib/html.js';
 import { formatDistance, walkingMinutes } from '../lib/geo.js';
 import { icons } from './icons.js';
+import { logotype } from './logotype.js';
 
 export const formatDuration = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 const pad2 = (n) => String(n).padStart(2, '0');
@@ -34,14 +35,20 @@ export const homeView = ({ meta, stops, hero, heroStop }) => {
   <section class="hero">
     <div class="wrap hero-grid">
       <div>
-        <p class="label">Frankston Street Art Festival · Audio tour</p>
-        <h1 class="h-display">Walk.<br />Listen.<br />Look up.</h1>
-        <p class="lede">Walk the laneways of Frankston. As you reach each mural, its story starts to play, like an audio guide in a&nbsp;gallery.</p>
+        <p class="label">Self-guided audio tour</p>
+        <!-- Lockup after the festival posters: stacked title | rule | solid figures. -->
+        <h1 class="lockup">
+          ${logotype({ cls: 'lockup-logo' })}
+          <span class="visually-hidden">Frankston Street Art Walking Tours</span>
+          <span class="lockup-rule" aria-hidden="true"></span>
+          <span class="lockup-meta"><span>${stops.length}</span><span>Murals</span><span>${formatDistance(meta.lengthMetres)}</span></span>
+        </h1>
+        <p class="lede">Walk. Listen. Look up. As you reach each mural in Frankston's laneways, its story starts to play, like an audio guide in a&nbsp;gallery.</p>
         <div class="cta">
           <button type="button" class="btn" data-action="start-gps"><span><small>Begin at the library</small>Start the walk</span></button>
           <button type="button" class="btn btn--ghost" data-action="start-demo">Try a demo walk</button>
         </div>
-        <p class="edge">${stops.length} STOPS ▸ ${formatDistance(meta.lengthMetres).toUpperCase()} ▸ ${minutes} MIN ▸ FREE</p>
+        <p class="edge">≈ ${minutes} MIN ▸ FREE ▸ FROM THE LIBRARY</p>
       </div>
 
       <figure class="frame-figure">
@@ -261,7 +268,7 @@ export const statusBlock = ({ mode, ctx, native = false }) => {
       <p>${
         denied
           ? native
-            ? html`Art Walk needs your location to play each story as you arrive. Choose <b>Always</b> or <b>While using</b>. <button type="button" class="text-btn" data-action="open-settings">OPEN SETTINGS ▸</button>`
+            ? html`The tour needs your location to play each story as you arrive. Choose <b>Always</b> or <b>While using</b>. <button type="button" class="text-btn" data-action="open-settings">OPEN SETTINGS ▸</button>`
             : 'Allow location access in your browser settings so stories play as you arrive, or try the demo walk.'
           : 'Still looking for a GPS signal. Open sky helps.'
       }</p>

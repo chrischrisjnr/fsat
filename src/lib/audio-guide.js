@@ -147,7 +147,7 @@ export class AudioGuide extends EventTarget {
     this.#audio.src = SILENCE;
     this.#audio.play().catch(() => {});
     if ('mediaSession' in navigator && 'MediaMetadata' in window) {
-      navigator.mediaSession.metadata = new MediaMetadata({ title: 'Walk in progress', artist: 'The next story plays as you arrive', album: 'Frankston Street Art Walk' });
+      navigator.mediaSession.metadata = new MediaMetadata({ title: 'Walk in progress', artist: 'The next story plays as you arrive', album: 'Frankston Street Art Walking Tours' });
     }
   }
 
@@ -175,7 +175,7 @@ export class AudioGuide extends EventTarget {
     navigator.mediaSession.metadata = new MediaMetadata({
       title: item.title,
       artist: item.artist ?? '',
-      album: 'Frankston Street Art Walk',
+      album: 'Frankston Street Art Walking Tours',
       artwork: item.artwork ? [{ src: item.artwork, sizes: '640x640', type: 'image/webp' }] : [],
     });
   }

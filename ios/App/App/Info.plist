@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-        <string>Art Walk</string>
+        <string>Art Walks</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -45,7 +45,7 @@
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Art Walk uses your location to play each mural’s story as you arrive.</string>
+	<string>Frankston Street Art Walking Tours uses your location to play each mural’s story as you arrive.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>Choose “Always” so stories keep playing as you arrive at each mural with your phone in your pocket. Location is only used during a walk and never leaves your phone.</string>
 	<key>UIBackgroundModes</key>

@@ -9,11 +9,12 @@
     "test": "node --test test/*.test.js",
     "images": "node scripts/build-images.mjs",
     "audio": "python3 scripts/tts.py",
-    "app:assets": "node scripts/build-app-assets.mjs && capacitor-assets generate --ios --android --iconBackgroundColor '#f6f4ef' --splashBackgroundColor '#f6f4ef' --iconBackgroundColorDark '#f6f4ef' --splashBackgroundColorDark '#f6f4ef'",
+    "app:assets": "node scripts/build-app-assets.mjs && capacitor-assets generate --ios --android --iconBackgroundColor '#0f0f0f' --splashBackgroundColor '#f6f4ef' --iconBackgroundColorDark '#0f0f0f' --splashBackgroundColorDark '#f6f4ef'",
     "app:sync": "vite build && cap sync",
     "app:android": "vite build && cap sync android && cap open android",
     "app:ios": "vite build && cap sync ios && cap open ios",
-    "route": "NODE_USE_ENV_PROXY=1 node scripts/build-walking-route.mjs"
+    "route": "NODE_USE_ENV_PROXY=1 node scripts/build-walking-route.mjs",
+    "logotype": "python3 scripts/build-logotype.py"
   },
   "repository": {
     "type": "git",
@@ -27,6 +28,7 @@
   "devDependencies": {
     "@capacitor/assets": "^4.0.0",
     "@capacitor/cli": "^9.1.1",
+    "@fontsource/league-gothic": "^5.3.1",
     "sharp": "^0.35.6",
     "vite": "^8.4.2"
   },

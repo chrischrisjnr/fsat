@@ -8,6 +8,7 @@ import { bearing, compassPoint } from './lib/geo.js';
 import { toString } from './lib/html.js';
 import * as V from './ui/views.js';
 import { icons } from './ui/icons.js';
+import { logotype, LOGO_NAME } from './ui/logotype.js';
 import { isNative, initShell, openAppSettings } from './native/bridge.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -15,6 +16,7 @@ const main = $('#main');
 const playerEl = $('#player');
 const toastsEl = $('#toasts');
 $('#tabbar').innerHTML = toString(V.tabBar());
+$('.wordmark').innerHTML = toString(logotype());
 
 /** App layout: always inside the native app; in the browser, on phone-width screens. */
 const phone = matchMedia('(max-width: 759px)');
@@ -32,7 +34,7 @@ const toAudioItem = (item) => {
   const stop = stopById(item.id);
   return stop
     ? { id: stop.id, title: stop.title, artist: stop.artist, thumb: stop.photos[0].thumb, artwork: stop.photos[0].thumb, href: `#/stop/${stop.id}` }
-    : { id: item.id, title: item.title, artist: 'Frankston Street Art Walk', thumb: null, artwork: null, href: null };
+    : { id: item.id, title: item.title, artist: LOGO_NAME, thumb: null, artwork: null, href: null };
 };
 
 const tour = new TourController({ stops, route, intro: meta.intro, outro: meta.outro, guide, store, toAudioItem });

@@ -1,6 +1,6 @@
 {
-  "name": "Frankston Street Art Walk",
-  "short_name": "Art Walk",
+  "name": "Frankston Street Art Walking Tours",
+  "short_name": "Art Walks",
   "description": "Location-triggered audio guide to the murals of the Frankston Street Art Festival.",
   "start_url": "/",
   "scope": "/",

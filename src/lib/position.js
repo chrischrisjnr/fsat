@@ -57,7 +57,7 @@ export class NativePosition {
       const { BackgroundGeolocation } = await import('../native/geolocation.js');
       const id = await BackgroundGeolocation.addWatcher(
         {
-          backgroundTitle: 'Art Walk is guiding you',
+          backgroundTitle: 'Your walking tour is on',
           backgroundMessage: 'Each mural’s story plays as you arrive. End the walk to stop.',
           requestPermissions: true,
           stale: false,

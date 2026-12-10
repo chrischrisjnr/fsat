@@ -1,4 +1,4 @@
-# Frankston Street Art Walk
+# Frankston Street Art Walking Tours
 
 A proof-of-concept, location-triggered audio walking tour of the murals painted for the
 **Frankston Street Art Festival** (formerly The Big Picture Fest) in Frankston, Victoria.
@@ -67,6 +67,21 @@ JDK 21, and `sdk.dir` in `android/local.properties`). The APK lands in
 
 Native-only code is in `src/native/` and is loaded lazily, so the web build never pulls it in
 until it runs inside the app (`Capacitor.isNativePlatform()`).
+
+## Brand
+
+The logotype follows the type treatment of the Frankston Street Art Festival posters: tall
+condensed capitals in three stacked lines, the first solid and the rest outlined, with the middle
+line stepped in. On the home screen it sits in the posters' lockup, with a rule and three solid
+lines of figures (murals, distance) on the same cap grid.
+
+| What | Where | Regenerate |
+| --- | --- | --- |
+| Logotype paths | `src/brand/logotype.json`, `public/brand/logotype*.svg` | `npm run logotype` (needs `pip install fonttools brotli`) |
+| App icons, splash screens | `public/icons/`, `assets/`, native projects | `npm run app:assets` |
+
+Set in League Gothic (SIL OFL, `@fontsource/league-gothic`), converted to outlines so the logotype
+needs no font at runtime. The web font is loaded only for the live figures in the lockup.
 
 ## Content pipeline
 

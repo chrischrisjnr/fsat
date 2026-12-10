@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Art Walk</string>
-    <string name="title_activity_main">Art Walk</string>
+    <string name="app_name">Art Walks</string>
+    <string name="title_activity_main">Frankston Street Art Walking Tours</string>
     <string name="package_name">com.tunaventures.artwalk</string>
     <string name="custom_url_scheme">com.tunaventures.artwalk</string>
     <string name="capacitor_background_geolocation_notification_channel_name">Walking tour</string>

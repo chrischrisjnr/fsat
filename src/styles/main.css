@@ -1,4 +1,4 @@
-/* Art Walk: the Automono design language, applied to a walking tour.
+/* Frankston Street Art Walking Tours: the Automono design language, applied to a walking tour.
    Black & white film packaging: paper and ink, 1.5px rules, square corners, no shadows.
    Headlines: Fjalla One, a condensed display sans, uppercase for labels and buttons.
    Body: Instrument Serif. Edge codes: monospace, like the markings on a film rebate.
@@ -22,6 +22,15 @@
   src: url("/fonts/InstrumentSerif-Italic.woff2") format("woff2");
   font-weight: 400;
   font-style: italic;
+  font-display: swap;
+}
+
+/* League Gothic: the logotype face (outlined into src/brand/logotype.json); loaded only
+   for the live figures that sit beside it in the poster lockup. */
+@font-face {
+  font-family: "League Gothic";
+  src: url("/fonts/LeagueGothic-Regular.woff2") format("woff2");
+  font-weight: 400;
   font-display: swap;
 }
 
@@ -183,16 +192,36 @@ strong, b { font-family: var(--font-head); font-weight: 400; letter-spacing: var
 
 .site-header { position: sticky; top: 0; z-index: 1000; border-bottom: var(--border) solid var(--rule); background: var(--paper); }
 .site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: var(--header-h); }
-.wordmark { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; }
-.wordmark svg { display: block; }
-.wordmark-text { font-family: var(--font-head); text-transform: uppercase; font-size: 22px; line-height: 0.95; letter-spacing: var(--track-head); }
-.wordmark-text small { display: block; font-family: var(--font-edge); font-size: 10px; letter-spacing: 0.16em; color: var(--ink-3); margin-top: 4px; }
+.wordmark { display: inline-flex; align-items: center; text-decoration: none; color: var(--ink); }
+.wordmark .logotype { display: block; height: 50px; width: auto; }
+.is-app .wordmark .logotype { height: 42px; }
+/* At header size the proportional outline thins to under half a pixel: hold it at a fine 0.7px. */
+.wordmark .logotype [stroke] { vector-effect: non-scaling-stroke; stroke-width: 0.7px; }
+
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* The poster lockup: logotype | rule | three solid lines, all on the logotype's
+   cap grid. --cap is the cap height; League Gothic caps are 0.735 em, lines
+   sit 1.12 caps apart, and the meta block is nudged so its first cap top lines
+   up with the logotype's. */
+.lockup {
+  --cap: clamp(28px, 9.2vw, 52px);
+  display: flex; align-items: flex-start; gap: calc(var(--cap) * 0.34);
+  margin: 22px 0 0; font-weight: 400; color: var(--ink);
+}
+.lockup-logo { flex: none; height: calc(var(--cap) * 3.324); width: auto; }
+.lockup-rule { flex: none; align-self: stretch; width: 2px; background: currentColor; }
+.lockup-meta {
+  display: grid; margin-top: calc(var(--cap) * -0.018);
+  font-family: "League Gothic", var(--font-head); text-transform: uppercase;
+  font-size: calc(var(--cap) / 0.735); line-height: calc(var(--cap) * 1.12); white-space: nowrap;
+}
 .nav { display: flex; align-items: center; gap: 10px 22px; }
 .nav a { text-transform: uppercase; font-size: 14px; text-decoration: none; }
 .nav a:not(.btn):hover, .nav a[aria-current]:not(.btn) { text-decoration: underline; text-decoration-thickness: 2px; }
 .nav .btn { padding: 11px 16px; font-size: 14px; }
 .nav .btn[aria-current] { background: var(--paper); color: var(--ink); }
-@media (max-width: 420px) { .wordmark-text { display: none; } .nav { gap: 14px; } }
+@media (max-width: 420px) { .nav { gap: 14px; } }
 
 /* ---------- Hero ---------- */
 
@@ -476,10 +505,6 @@ strong, b { font-family: var(--font-head); font-weight: 400; letter-spacing: var
 .is-app .site-header { padding-top: env(safe-area-inset-top); }
 .is-app .site-header .wrap { justify-content: center; }
 .is-app .nav, .is-app .site-footer, .is-app .skip { display: none; }
-.is-app .wordmark { gap: 10px; }
-.is-app .wordmark svg { width: 30px; height: 32px; }
-.is-app .wordmark-text { display: block; font-size: 19px; }
-.is-app .wordmark-text small { display: none; }
 
 .is-app .tabbar {
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
