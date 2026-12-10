@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en-AU" class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Frankston Street Art Walk · Audio tour</title>
+    <meta name="description" content="A free, location-triggered audio guide to the murals of the Frankston Street Art Festival. Walk, and each mural tells its story as you arrive." />
+    <meta name="theme-color" content="#20123a" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <script>document.documentElement.classList.replace('no-js', 'js');</script>
+  </head>
+  <body>
+    <a class="fsaw-skip" href="#main">Skip to content</a>
+
+    <header class="fsaw-header mzp-t-dark">
+      <div class="mzp-l-content fsaw-header-inner">
+        <a class="fsaw-brand" href="#/" aria-label="Frankston Street Art Walk, home">
+          <img src="/icons/icon.svg" alt="" width="32" height="32" />
+          <span>Frankston<br /><b>Street Art Walk</b></span>
+        </a>
+        <nav class="fsaw-nav" aria-label="Main">
+          <a href="#/tour" data-nav="tour">Map</a>
+          <a href="#/murals" data-nav="murals">Murals</a>
+          <a href="#/about" data-nav="about">About</a>
+        </nav>
+      </div>
+    </header>
+
+    <div id="toasts" class="fsaw-toasts" aria-live="polite"></div>
+
+    <main id="main" tabindex="-1"></main>
+
+    <!-- Persistent "now playing" bar: survives route changes. -->
+    <section id="player" class="fsaw-player" aria-label="Audio guide" hidden></section>
+
+    <noscript>
+      <div class="mzp-l-content"><p>This audio guide needs JavaScript to follow your location and play each mural's story.</p></div>
+    </noscript>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

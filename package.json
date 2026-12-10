@@ -1,0 +1,33 @@
+{
+  "name": "frankston-street-art-walk",
+  "version": "0.1.0",
+  "description": "Location-triggered audio walking tour of the Frankston Street Art Festival murals (proof of concept)",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --host",
+    "test": "node --test test/*.test.js",
+    "images": "node scripts/build-images.mjs",
+    "audio": "python3 scripts/tts.py"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chrischrisjnr/fsat.git"
+  },
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/chrischrisjnr/fsat/issues"
+  },
+  "homepage": "https://github.com/chrischrisjnr/fsat#readme",
+  "devDependencies": {
+    "@mozilla-protocol/core": "^22.0.0",
+    "sass-embedded": "^1.109.0",
+    "sharp": "^0.35.6",
+    "vite": "^8.4.2"
+  },
+  "dependencies": {
+    "leaflet": "^1.9.4"
+  },
+  "private": true,
+  "type": "module"
+}
