@@ -8,11 +8,19 @@ import { bearing, compassPoint } from './lib/geo.js';
 import { toString } from './lib/html.js';
 import * as V from './ui/views.js';
 import { icons } from './ui/icons.js';
+import { isNative, initShell, openAppSettings } from './native/bridge.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const main = $('#main');
 const playerEl = $('#player');
 const toastsEl = $('#toasts');
+$('#tabbar').innerHTML = toString(V.tabBar());
+
+/** App layout: always inside the native app; in the browser, on phone-width screens. */
+const phone = matchMedia('(max-width: 759px)');
+const setLayout = () => document.documentElement.classList.toggle('is-app', isNative || phone.matches);
+setLayout();
+phone.addEventListener('change', setLayout);
 
 /* ---------------------------------------------------------------- services */
 
@@ -50,7 +58,7 @@ let current = { name: null, cleanup: null };
 const routes = {
   '': () => mount('home', V.homeView({ meta, stops, hero: imageSet('hard-thirteen-0'), heroStop: stopById('hard-thirteen') })),
   murals: () => mount('murals', V.muralsView({ stops, ctx: ctx(), meta })),
-  about: () => mount('about', V.aboutView({ settings: store.state.settings, offline: '' })),
+  about: () => mount('about', V.aboutView({ settings: store.state.settings, offline: '', native: isNative })),
   stop: (id) => {
     const stop = stopById(id);
     if (!stop) return navigate('#/murals');
@@ -80,7 +88,8 @@ async function render() {
   // Another render may have started while this one awaited (e.g. lazy map).
   if (current === route) route.cleanup = cleanup;
   else cleanup?.();
-  document.querySelectorAll('[data-nav]').forEach((a) => a.toggleAttribute('aria-current', a.dataset.nav === (name === 'stop' ? 'murals' : name)));
+  const section = name === 'stop' ? 'murals' : routes[name] ? name || 'home' : 'home';
+  document.querySelectorAll('[data-nav]').forEach((a) => a.toggleAttribute('aria-current', a.dataset.nav === section));
 }
 
 function mount(name, view) {
@@ -133,7 +142,7 @@ function refreshTourPanel() {
   if (current.name !== 'tour') return;
   const c = ctx();
   const region = (r) => main.querySelector(`[data-region="${r}"]`);
-  region('status').innerHTML = toString(V.statusBlock({ mode: tour.mode, ctx: c }));
+  region('status').innerHTML = toString(V.statusBlock({ mode: tour.mode, ctx: c, native: isNative }));
   region('progress').innerHTML = toString(V.progressBlock(stops, c));
   region('list').innerHTML = toString(V.stopList(stops, c));
 
@@ -264,7 +273,7 @@ store.addEventListener('change', refreshTourPanel);
 
 const actions = {
   'start-gps': async () => {
-    if (!('geolocation' in navigator)) {
+    if (!isNative && !('geolocation' in navigator)) {
       return toast({ tone: 'alert', title: 'No location support', edge: 'GPS ○ OFF', body: 'This browser can’t share your location. Try the demo walk instead.' });
     }
     await tour.start({ demo: false });
@@ -297,6 +306,7 @@ const actions = {
     if (guide.current?.id === id) guide.toggle();
     else guide.play(toAudioItem(stopById(id)));
   },
+  'open-settings': () => openAppSettings(),
   toggle: () => guide.toggle(),
   back10: () => guide.seekBy(-10),
   skip: () => guide.play(guide.queue[0]),
@@ -356,8 +366,20 @@ async function precacheAll(onProgress) {
   return done;
 }
 
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
+// The app ships every file inside the bundle; only the website needs a service worker.
+if (!isNative && 'serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 }
 
 render();
+
+initShell({
+  // Android back button: walk back through screens; at the root, send the app to
+  // the background (the walk keeps guiding) instead of closing it.
+  onBack: (canGoBack) => {
+    if (!location.hash || location.hash === '#/') return false;
+    if (canGoBack) history.back();
+    else navigate('#/');
+    return true;
+  },
+});

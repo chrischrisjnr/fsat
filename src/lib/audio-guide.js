@@ -5,13 +5,14 @@
 // the walker taps "Start the walk" and reuse it for every stop, which lets
 // later location-triggered narration play automatically.
 
-const SILENCE = `${import.meta.env.BASE_URL}audio/silence.mp3`;
+const SILENCE = `${import.meta.env?.BASE_URL ?? '/'}audio/silence.mp3`;
 
 export class AudioGuide extends EventTarget {
   #audio = new Audio();
   #queue = [];
   #current = null;
   #unlocked = false;
+  #hold = false;
 
   constructor({ resolveSrc }) {
     super();
@@ -49,10 +50,28 @@ export class AudioGuide extends EventTarget {
     return this.#unlocked;
   }
 
+  /**
+   * Hold the audio session open between stories by looping silence while idle.
+   * iOS deactivates an app's audio session once playback stops, and a locked,
+   * backgrounded app may then be refused when the next story tries to start.
+   * Holding is invisible to the rest of the app: `current` stays null and
+   * `playing` stays false while only silence is looping.
+   */
+  setHold(on) {
+    this.#hold = on;
+    if (this.#current) return;
+    if (on) this.#idle();
+    else {
+      this.#audio.loop = false;
+      this.#audio.pause();
+    }
+  }
+
   /** Play an item now, interrupting whatever is playing. item: {id, title, artist, artwork} */
   async play(item) {
     this.#queue = this.#queue.filter((q) => q.id !== item.id);
     this.#current = item;
+    this.#audio.loop = false;
     this.#audio.src = this.resolveSrc(item);
     this.#updateMediaMetadata(item);
     this.#emit('change', { item });
@@ -106,6 +125,7 @@ export class AudioGuide extends EventTarget {
     this.#current = null;
     this.#queue = [];
     this.#emit('change', { item: null });
+    this.#idle();
   }
 
   #onEnded() {
@@ -116,6 +136,18 @@ export class AudioGuide extends EventTarget {
     else {
       this.#current = null;
       this.#emit('change', { item: null });
+      this.#idle();
+    }
+  }
+
+  /** Nothing left to say. While holding, keep the session alive with silence. */
+  #idle() {
+    if (!this.#hold || !this.#unlocked) return;
+    this.#audio.loop = true;
+    this.#audio.src = SILENCE;
+    this.#audio.play().catch(() => {});
+    if ('mediaSession' in navigator && 'MediaMetadata' in window) {
+      navigator.mediaSession.metadata = new MediaMetadata({ title: 'Walk in progress', artist: 'The next story plays as you arrive', album: 'Frankston Street Art Walk' });
     }
   }
 

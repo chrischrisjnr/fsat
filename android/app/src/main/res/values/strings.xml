@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Art Walk</string>
+    <string name="title_activity_main">Art Walk</string>
+    <string name="package_name">com.tunaventures.artwalk</string>
+    <string name="custom_url_scheme">com.tunaventures.artwalk</string>
+    <string name="capacitor_background_geolocation_notification_channel_name">Walking tour</string>
+    <string name="capacitor_background_geolocation_notification_color">#0f0f0f</string>
+    <string name="capacitor_background_geolocation_notification_icon">drawable/ic_tracking</string>
+</resources>

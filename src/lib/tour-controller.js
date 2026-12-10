@@ -1,10 +1,11 @@
 // TourController: the "docent". Glues position → geofence → audio together.
 import { GeofenceEngine } from './geo.js';
-import { DevicePosition, SimulatedPosition } from './position.js';
+import { DevicePosition, NativePosition, SimulatedPosition } from './position.js';
+import { isNative, holdsAudioSession, arrivalHaptic, createScreenLock, ensureNotificationPermission } from '../native/bridge.js';
 
 export class TourController extends EventTarget {
   #source = null;
-  #wakeLock = null;
+  #screen = createScreenLock();
   #introPlayed = false;
   #outroPlayed = false;
 
@@ -54,7 +55,9 @@ export class TourController extends EventTarget {
         shouldWait: () => this.guide.playing,
       });
     } else {
-      this.#source = new DevicePosition({
+      if (isNative) await ensureNotificationPermission();
+      const Source = isNative ? NativePosition : DevicePosition;
+      this.#source = new Source({
         onFix: (fix) => this.#onFix(fix),
         onError: (err) => {
           this.gpsError = err;
@@ -63,6 +66,7 @@ export class TourController extends EventTarget {
       });
     }
 
+    if (holdsAudioSession) this.guide.setHold(true);
     if (!this.#introPlayed) {
       this.#introPlayed = true;
       this.guide.play(this.toAudioItem(this.intro));
@@ -75,6 +79,7 @@ export class TourController extends EventTarget {
   stop() {
     this.#source?.stop();
     this.#source = null;
+    this.guide.setHold(false);
     this.mode = 'idle';
     this.fix = null;
     this.lastResult = null;
@@ -121,7 +126,7 @@ export class TourController extends EventTarget {
     // Stories never interrupt each other: if the guide is mid-sentence (including
     // the welcome, which ends by pointing at stop 1), the new story waits its turn.
     if (autoplay) outcome = this.guide.enqueue(this.toAudioItem(stop));
-    if (vibrate && navigator.vibrate) navigator.vibrate([120, 60, 120]);
+    if (vibrate) arrivalHaptic();
     this.#emit('arrive', { stop, distance, outcome });
   }
 
@@ -138,19 +143,12 @@ export class TourController extends EventTarget {
     this.#emit('progress');
   }
 
-  async #requestWakeLock() {
-    if (!this.store.state.settings.keepAwake || !('wakeLock' in navigator) || this.#wakeLock) return;
-    try {
-      this.#wakeLock = await navigator.wakeLock.request('screen');
-      this.#wakeLock.addEventListener('release', () => (this.#wakeLock = null));
-    } catch {
-      /* denied / low battery: not critical */
-    }
+  #requestWakeLock() {
+    if (this.store.state.settings.keepAwake) this.#screen.acquire();
   }
 
   #releaseWakeLock() {
-    this.#wakeLock?.release().catch(() => {});
-    this.#wakeLock = null;
+    this.#screen.release();
   }
 
   #emit(type, detail = {}) {

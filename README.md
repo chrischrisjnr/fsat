@@ -5,11 +5,14 @@ A proof-of-concept, location-triggered audio walking tour of the murals painted 
 It works like an audio guide in a gallery: walk the route, and as you come within about
 20 m of a mural, its story starts to play.
 
-Built as an installable PWA in the Automono design language: paper and ink, 1.5px rules, square corners, Fjalla One headlines over Instrument Serif body copy, monospace edge codes. The only colour on screen is the street art.
+A native **iOS and Android app** (Capacitor), with the same code also running as a web app, in the Automono design language: paper and ink, 1.5px rules, square corners, Fjalla One headlines over Instrument Serif body copy, monospace edge codes. The only colour on screen is the street art.
 
 ## Features
 
-- **Geofenced auto-play.** Uses the Geolocation API with hysteresis (enter at 22 m, leave at 40 m),
+- **Works in your pocket.** In the app, location keeps flowing with the screen locked (iOS
+  background location; an Android foreground service with a "guiding you" notification), so
+  each story starts on arrival without taking the phone out.
+- **Geofenced auto-play.** Uses device location with hysteresis (enter at 22 m, leave at 40 m),
   so GPS jitter can't retrigger a story. Fixes worse than ±60 m are ignored, and where murals are
   close together only the nearest one triggers.
 - **Stories queue, never interrupt.** In dense spots (Thompson Lane, the Station St car park) the
@@ -18,8 +21,11 @@ Built as an installable PWA in the Automono design language: paper and ink, 1.5p
   while its story plays, so you can try the tour away from Frankston.
 - **15 murals** with real coordinates, photo galleries, transcripts and about 16 minutes of
   narration from a neural text-to-speech voice.
-- Lock-screen controls (Media Session), screen wake lock, vibration on arrival, and offline mode
-  (a service worker saves the audio, photos and map tiles).
+- Lock-screen controls (Media Session), haptics on arrival, and an app shell with a bottom tab bar
+  (Walk, Map, Murals, About) and the player docked above it. Android's back button steps back
+  through screens.
+- Offline: the app carries every story and photo inside it. On the web, a service worker saves
+  the audio, photos and map tiles.
 - Accessible: a full transcript for every stop, keyboard navigation, reduced-motion support and
   live-region announcements.
 
@@ -33,6 +39,31 @@ npm run build && npm run preview -- --port 4173
 ```
 
 Geolocation needs HTTPS (or localhost). To test on a phone, deploy `dist/` to any static host.
+
+## The mobile app
+
+The native projects live in `ios/` and `android/` (Capacitor 9, which needs **Node 24+** for its CLI).
+
+```bash
+npm run app:sync       # vite build + copy into both native projects
+npm run app:android    # build, sync, open in Android Studio
+npm run app:ios        # build, sync, open in Xcode (macOS)
+npm run app:assets     # redraw icons + splash screens from the wordmark
+```
+
+Command-line Android build: `cd android && ./gradlew assembleDebug` (needs the Android SDK,
+JDK 21, and `sdk.dir` in `android/local.properties`). The APK lands in
+`android/app/build/outputs/apk/debug/`.
+
+| | iOS | Android |
+| --- | --- | --- |
+| Bundle / package id | `com.tunaventures.artwalk` (in `capacitor.config.json`) | same |
+| Background location | `UIBackgroundModes: location`, “Always” prompt text in `Info.plist` | foreground service (type `location`), notification channel “Walking tour” |
+| Background audio | `UIBackgroundModes: audio` | WebView media keeps playing |
+| Permissions asked | location | location, notifications (Android 13+, for the service notice) |
+
+Native-only code is in `src/native/` and is loaded lazily, so the web build never pulls it in
+until it runs inside the app (`Capacitor.isNativePlatform()`).
 
 ## Content pipeline
 
@@ -49,7 +80,8 @@ the stops whose text changed.
 ## Code map
 
 - `src/lib/geo.js`: haversine, bearing and the `GeofenceEngine` (pure, unit-tested)
-- `src/lib/position.js`: device GPS and simulated walker
+- `src/lib/position.js`: browser GPS, native background GPS and the simulated walker
+- `src/native/bridge.js`: haptics, keep-awake, status bar, splash, Android back button
 - `src/lib/audio-guide.js`: a single unlocked `<audio>` element, plus a queue and Media Session
 - `src/lib/tour-controller.js`: position → geofence → narration
 - `src/ui/views.js`: templates; `src/styles/main.css`: Automono tokens and components (fonts in `public/fonts`, OFL)
@@ -64,5 +96,11 @@ the stops whose text changed.
 - Narration is written from published council, festival and artist descriptions. Visual descriptions
   are interpretive.
 - This is not an official Frankston City Council product.
-- Web limitation: browsers pause location updates when the screen locks, so the app keeps the screen
-  awake. True background geofencing would need a native app wrapper.
+- Web limitation: browsers pause location updates when the screen locks, so the web version keeps the
+  screen awake. The native app doesn't need to.
+- Not yet tested on a physical device. In particular, check on iOS that a story starts with the
+  screen locked when nothing was playing before (WebKit can refuse to start web audio from the
+  background). If it does, the fix is to move playback to a native audio plugin; `AudioGuide` is
+  the only module that would change.
+- Map tiles come from openstreetmap.org, whose usage policy doesn't cover a published app. Switch to
+  a commercial tile provider (or self-hosted tiles) before release.

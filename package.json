@@ -8,7 +8,11 @@
     "preview": "vite preview --host",
     "test": "node --test test/*.test.js",
     "images": "node scripts/build-images.mjs",
-    "audio": "python3 scripts/tts.py"
+    "audio": "python3 scripts/tts.py",
+    "app:assets": "node scripts/build-app-assets.mjs && capacitor-assets generate --ios --android --iconBackgroundColor '#f6f4ef' --splashBackgroundColor '#f6f4ef' --iconBackgroundColorDark '#f6f4ef' --splashBackgroundColorDark '#f6f4ef'",
+    "app:sync": "vite build && cap sync",
+    "app:android": "vite build && cap sync android && cap open android",
+    "app:ios": "vite build && cap sync ios && cap open ios"
   },
   "repository": {
     "type": "git",
@@ -20,10 +24,22 @@
   },
   "homepage": "https://github.com/chrischrisjnr/fsat#readme",
   "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.1.1",
     "sharp": "^0.35.6",
     "vite": "^8.4.2"
   },
   "dependencies": {
+    "@capacitor-community/background-geolocation": "^2.0.0",
+    "@capacitor-community/keep-awake": "^8.0.1",
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.1.1",
+    "@capacitor/haptics": "^9.0.0",
+    "@capacitor/ios": "^9.1.1",
+    "@capacitor/local-notifications": "^9.0.0",
+    "@capacitor/splash-screen": "^9.0.2",
+    "@capacitor/status-bar": "^9.0.2",
     "leaflet": "^1.9.4"
   },
   "private": true,

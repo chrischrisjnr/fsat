@@ -20,5 +20,7 @@ export const icons = {
   sound: () => svg('<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>'),
   stop: () => svg('<rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor" stroke="none"/>'),
   skip: () => svg('<path d="M5 5l9 7-9 7z" fill="currentColor" stroke="none"/><path d="M18 5v14"/>'),
+  grid: () => svg('<rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/>', 'fsaw-icon--square'),
+  info: () => svg('<rect x="3.5" y="3.5" width="17" height="17"/><path d="M12 11v6M12 7.5v.5"/>', 'fsaw-icon--square'),
   offline: () => svg('<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 20h14"/>'),
 };

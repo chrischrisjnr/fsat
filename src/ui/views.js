@@ -250,7 +250,7 @@ export const tourView = ({ stops, ctx, mode, settings }) => html`
     </div>
   </div>`;
 
-export const statusBlock = ({ mode, ctx }) => {
+export const statusBlock = ({ mode, ctx, native = false }) => {
   if (mode === 'idle') {
     return html`<div class="status"><span class="label">Not started</span><span class="edge">START ▸ ${ctx.start.name.toUpperCase()}</span></div>`;
   }
@@ -258,7 +258,13 @@ export const statusBlock = ({ mode, ctx }) => {
     const denied = ctx.gpsError.code === 1;
     return html`<div class="notice" role="status">
       <div class="band"><span class="label">${denied ? 'Location blocked' : 'No signal'}</span><span class="edge">GPS ○ OFF</span></div>
-      <p>${denied ? 'Allow location access in your browser settings so stories play as you arrive, or try the demo walk.' : 'Still looking for a GPS signal. Open sky helps.'}</p>
+      <p>${
+        denied
+          ? native
+            ? html`Art Walk needs your location to play each story as you arrive. Choose <b>Always</b> or <b>While using</b>. <button type="button" class="text-btn" data-action="open-settings">OPEN SETTINGS ▸</button>`
+            : 'Allow location access in your browser settings so stories play as you arrive, or try the demo walk.'
+          : 'Still looking for a GPS signal. Open sky helps.'
+      }</p>
     </div>`;
   }
   if (!ctx.fix) return html`<div class="status"><span class="label">Finding you…</span><span class="edge blink">GPS ◐ SEARCHING</span></div>`;
@@ -327,7 +333,7 @@ export const stopList = (stops, ctx) =>
 
 /* ------------------------------------------------------------------ About */
 
-export const aboutView = ({ settings, offline }) => html`
+export const aboutView = ({ settings, offline, native = false }) => html`
   <section class="page">
     <div class="wrap">
       ${sectionLabel('About', 'PROOF OF CONCEPT')}
@@ -340,8 +346,8 @@ export const aboutView = ({ settings, offline }) => html`
           <form class="settings" data-region="settings">
             ${[
               ['autoplay', 'Play stories on arrival', 'Turn off to get a notice instead, then tap to listen.'],
-              ['vibrate', 'Vibrate on arrival', 'A short buzz when you reach a mural (Android).'],
-              ['keepAwake', 'Keep the screen on', 'Browsers stop sharing location when the screen locks.'],
+              ['vibrate', native ? 'Haptics on arrival' : 'Vibrate on arrival', native ? 'A double tap when you reach a mural.' : 'A short buzz when you reach a mural (Android).'],
+              ['keepAwake', 'Keep the screen on', native ? 'Optional: the app keeps guiding you with the screen locked.' : 'Browsers stop sharing location when the screen locks.'],
             ].map(
               ([key, label, help]) => html`
                 <label class="check">
@@ -352,10 +358,15 @@ export const aboutView = ({ settings, offline }) => html`
             )}
           </form>
 
-          ${sectionLabel('Offline', 'APPROX. 16 MB')}
-          <p>Save all the narration and photos to your phone before you set out, and the walk works without mobile data.</p>
-          <p><button type="button" class="btn btn--ghost" data-action="precache">${icons.offline()} Save for offline</button></p>
-          <p class="edge" data-region="offline">${offline}</p>
+          ${
+            native
+              ? html`${sectionLabel('Offline', 'ON BOARD')}
+                  <p>All fifteen stories and photographs are inside the app. Only the street map needs data, and tiles you've seen are kept.</p>`
+              : html`${sectionLabel('Offline', 'APPROX. 16 MB')}
+                  <p>Save all the narration and photos to your phone before you set out, and the walk works without mobile data.</p>
+                  <p><button type="button" class="btn btn--ghost" data-action="precache">${icons.offline()} Save for offline</button></p>
+                  <p class="edge" data-region="offline">${offline}</p>`
+          }
         </div>
 
         <div class="prose">
@@ -436,3 +447,21 @@ export const toastView = ({ tone = 'info', title, edge = '', body, actions = [] 
       ${actions.map((a) => html` <a class="toast-link" href="${a.href ?? '#'}" data-action="${a.action ?? ''}" data-id="${a.id ?? ''}">${a.label}</a>`)}
     </p>
   </aside>`;
+
+/* ------------------------------------------------------------------ Tab bar (app navigation) */
+
+const tabs = [
+  ['', 'Walk', 'walk'],
+  ['tour', 'Map', 'pin'],
+  ['murals', 'Murals', 'grid'],
+  ['about', 'About', 'info'],
+];
+
+export const tabBar = () => html`
+  ${tabs.map(
+    ([route, label, icon]) => html`
+      <a class="tab" href="#/${route}" data-nav="${route || 'home'}">
+        ${icons[icon]()}
+        <span>${label}</span>
+      </a>`,
+  )}`;

@@ -2,7 +2,8 @@
 <html lang="en-AU">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="format-detection" content="telephone=no" />
     <title>Art Walk — Frankston street art, told as you arrive</title>
     <meta name="description" content="A free, location-triggered audio guide to the murals of the Frankston Street Art Festival. Walk, and each mural tells its story as you arrive." />
     <meta name="theme-color" content="#f6f4ef" />
@@ -54,6 +55,9 @@
 
     <!-- Persistent "now playing" band: survives route changes. -->
     <section id="player" class="player" aria-label="Audio guide" hidden></section>
+
+    <!-- App navigation on phones (and always inside the native app). -->
+    <nav id="tabbar" class="tabbar" aria-label="App"></nav>
 
     <noscript>
       <div class="wrap"><p>This audio guide needs JavaScript to follow your location and play each mural's story.</p></div>

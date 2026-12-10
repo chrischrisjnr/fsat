@@ -38,6 +38,68 @@ export class DevicePosition {
 }
 
 /**
+ * Native GPS (iOS/Android app). Same contract as DevicePosition, but fixes keep
+ * arriving with the screen off, so stories still start with the phone pocketed.
+ * Errors are normalised to GeolocationPositionError-like codes (1 = denied).
+ */
+export class NativePosition {
+  #watcherId = null;
+  #starting = null;
+
+  constructor({ onFix, onError }) {
+    this.onFix = onFix;
+    this.onError = onError;
+  }
+
+  start() {
+    if (this.#watcherId || this.#starting) return;
+    this.#starting = (async () => {
+      const { BackgroundGeolocation } = await import('../native/geolocation.js');
+      const id = await BackgroundGeolocation.addWatcher(
+        {
+          backgroundTitle: 'Art Walk is guiding you',
+          backgroundMessage: 'Each mural’s story plays as you arrive. End the walk to stop.',
+          requestPermissions: true,
+          stale: false,
+          distanceFilter: 3, // metres: fine enough for 22 m fences, kind to the battery
+        },
+        (location, error) => {
+          if (error) {
+            const code = error.code === 'NOT_AUTHORIZED' ? 1 : 2;
+            return this.onError?.({ code, message: error.message ?? String(error) });
+          }
+          if (!location) return;
+          this.onFix({
+            lat: location.latitude,
+            lng: location.longitude,
+            accuracy: location.accuracy,
+            heading: Number.isFinite(location.bearing) ? location.bearing : null,
+            simulated: !!location.simulated,
+            timestamp: location.time ?? Date.now(),
+          });
+        },
+      );
+      this.#watcherId = id;
+      // stop() may have been called while the watcher was being added.
+      if (!this.#starting) this.#remove();
+    })().finally(() => (this.#starting = null));
+  }
+
+  stop() {
+    this.#starting = null;
+    this.#remove();
+  }
+
+  async #remove() {
+    const id = this.#watcherId;
+    if (!id) return;
+    this.#watcherId = null;
+    const { BackgroundGeolocation } = await import('../native/geolocation.js');
+    BackgroundGeolocation.removeWatcher({ id }).catch(() => {});
+  }
+}
+
+/**
  * Simulated walker for demos away from Frankston. Walks the route at a
  * configurable pace and (optionally) waits at each stop while its narration
  * plays, just like a real visitor would.
