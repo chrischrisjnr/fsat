@@ -14,7 +14,8 @@
     "app:android": "vite build && cap sync android && cap open android",
     "app:ios": "vite build && cap sync ios && cap open ios",
     "route": "NODE_USE_ENV_PROXY=1 node scripts/build-walking-route.mjs",
-    "logotype": "python3 scripts/build-logotype.py"
+    "logotype": "python3 scripts/build-logotype.py",
+    "demo:video": "vite build && node demo-video/record.cjs && node demo-video/assemble.mjs"
   },
   "repository": {
     "type": "git",

@@ -99,6 +99,16 @@ Narration is synthesised locally with [Kokoro](https://github.com/thewh1teagle/k
 open-weight TTS model (`pip install kokoro-onnx soundfile`, plus ffmpeg). The script re-voices only
 the stops whose text changed.
 
+## Demo video
+
+`demo-video/` makes a 3-minute film of the prototype for Frankston City Council. It records the real built app in a phone frame, not mock-ups.
+
+1. `python demo-video/make-voiceover.py --model kokoro-v1.0.onnx --voices voices-v1.0.bin` voices the presenter lines in `voiceover.json` with Kokoro. The presenter uses a different voice from the in-app guide.
+2. `npm run demo:video` builds the app and runs `record.cjs`. That script drives `stage.html` with Playwright, which shows the story cards and the app in a phone frame. It walks a simulated GPS position along the real footpath route, so the app triggers each story itself. Frames come from the DevTools screencast, and the time each line and story starts is logged.
+3. `assemble.mjs` then turns the frames into 30 fps H.264. It mixes the voice-over with excerpts of the app's own narration at the logged times, normalised to −16 LUFS. It also writes subtitles, both as a `.srt` file and as a soft track in the MP4.
+
+The output goes to `demo-video/out/`, which is not committed.
+
 ## Code map
 
 - `src/lib/geo.js`: haversine, bearing and the `GeofenceEngine` (pure, unit-tested)
