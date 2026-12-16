@@ -1,4 +1,4 @@
-# Eyes up: case study page
+# Walk the walls: case study page
 
 A one-page case study of the tour app in the tuna.studio format: the problem, the idea and the
 design principles on the left, and a working phone prototype of the app on the right.

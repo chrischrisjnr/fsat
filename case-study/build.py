@@ -1,4 +1,4 @@
-"""Builds the "Eyes up" case-study page from the tour app's own data.
+"""Builds the "Walk the walls" case-study page from the tour app's own data.
 
   python3 case-study/build.py            # writes case-study/index.html, using the app's
                                          # photos, logotype and recorded narration in public/
