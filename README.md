@@ -140,8 +140,11 @@ The output goes to `demo-video/out/`, which is not committed.
 - Photos: World Street Art Hunter via [Street Art Cities](https://streetartcities.com/cities/frankston-vic).
   They are used here for a non-commercial demo. Get permission from the photographer and the artists
   before any public release.
-- Narration is written from published council, festival and artist descriptions. Visual descriptions
-  are interpretive.
+- Mural details (titles, artists, years, festivals, locations) come from Street Art Cities listings and
+  published council and festival pages.
+- Narration, transcripts and the case study copy were written by an AI language model (Claude) from
+  that online material. They haven't been reviewed by the artists or the council and may contain
+  errors. Visual descriptions are interpretive.
 - This is not an official Frankston City Council product.
 - Web limitation: browsers pause location updates when the screen locks, so the web version keeps the
   screen awake. The native app doesn't need to.

@@ -389,7 +389,7 @@ export const aboutView = ({ settings, offline, native = false, narratedBy = 'a t
             </details>
             <details>
               <summary>The narration</summary>
-              <p>Written from published festival, council and artist descriptions and voiced by ${narratedBy}. Descriptions of the artworks are interpretive.</p>
+              <p>Written by an AI language model from published festival, council and artist descriptions, and voiced by ${narratedBy}. Not reviewed by the artists or the council. Descriptions of the artworks are interpretive.</p>
             </details>
             <details>
               <summary>The map</summary>

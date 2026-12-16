@@ -31,6 +31,9 @@ h1.title em{font-family:"Instrument Serif",serif;font-weight:400;letter-spacing:
 .facts div{background:var(--bg);padding:14px 16px;font-size:14px;color:var(--soft);line-height:1.4}
 .facts b{display:block;font-size:22px;color:var(--ink);font-weight:600;margin-bottom:2px}
 .small{font-size:14px}
+.copy ul.caveats{list-style:none;margin:0;padding:0;border-top:1px solid var(--line);max-width:62ch;font-size:15px}
+.copy ul.caveats li{padding:10px 0;border-bottom:1px solid var(--line);color:var(--soft)}
+.copy ul.caveats b{color:var(--ink);font-weight:600}
 .proto{position:sticky;top:24px;display:flex;flex-direction:column;align-items:center;gap:18px}
 .tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .tabs button{font:500 14px "Inter Tight",sans-serif;display:flex;align-items:center;gap:8px;min-height:40px;padding:0 14px 0 6px;border-radius:20px;border:1px solid var(--line);background:#FFF;color:var(--ink);cursor:pointer}
@@ -176,7 +179,16 @@ summary{font:17px var(--head);text-transform:uppercase;cursor:pointer;min-height
       <li><span>4</span><span><b>Work offline.</b> The route, stories and photos live in the app.</span></li>
       <li><span>5</span><span><b>Open to everyone.</b> Free, with a transcript for every stop.</span></li>
     </ol>
-    <p class="small" style="margin-top:22px">Built with Capacitor. Route from OpenStreetMap. Stories written from published descriptions and voiced by __VOICED__.</p>
+
+    <h2>Caveats</h2>
+    <ul class="caveats">
+      <li><b>Mural details</b> (titles, artists, years, festivals and locations) were taken from Street Art Cities listings and published council and festival pages.</li>
+      <li><b>Photos</b> are by World Street Art Hunter via Street Art Cities. They haven't been cleared with the photographer or the artists.</li>
+      <li><b>Stories, transcripts and this page's text</b> were written by an AI language model (Claude) from that online material. The artists and the council haven't reviewed them, and they may contain errors. Descriptions of the artworks are interpretive.</li>
+      <li><b>The voice</b> is synthetic: __VOICED__.</li>
+      <li><b>The walking route</b> comes from OpenStreetMap data. Tour times and booking rules are from the Frankston Arts Centre website, December 2026.</li>
+    </ul>
+    <p class="small" style="margin-top:22px">Built with Capacitor for iOS and Android.</p>
   </div>
 
   <div class="proto">
@@ -264,8 +276,8 @@ summary{font:17px var(--head);text-transform:uppercase;cursor:pointer;min-height
               <p style="margin:0">All fifteen stories and photographs are inside the app. Only the street map needs data, and tiles you've seen are kept.</p>
               <div class="sec"><span class="lbl">Credits</span><span class="edge">TECHNICAL DATA</span></div>
               <details open><summary>The murals</summary><p class="transcript">By the artists named on each stop, commissioned through Frankston City Council's Big Picture Fest, now the Frankston Street Art Festival.</p></details>
-              <details><summary>The photographs</summary><p class="transcript">By World Street Art Hunter, via Street Art Cities. Used here for a non-commercial demo.</p></details>
-              <details><summary>The narration</summary><p class="transcript">Written from published festival, council and artist descriptions, and voiced by __VOICED__. Descriptions of the artworks are interpretive.</p></details>
+              <details><summary>The photographs</summary><p class="transcript">By World Street Art Hunter, via Street Art Cities. Not yet cleared with the photographer or the artists.</p></details>
+              <details><summary>The narration</summary><p class="transcript">Written by an AI language model from published festival, council and artist descriptions, and voiced by __VOICED__. Not reviewed by the artists or the council. Descriptions of the artworks are interpretive.</p></details>
               <details><summary>The map</summary><p class="transcript">Route data © OpenStreetMap contributors.</p></details>
             </div>
           </section>
