@@ -1,0 +1,17 @@
+# GitHub Pages (Jekyll) settings for this repository.
+# The native projects are left out: ios/ holds a Capacitor symlink into node_modules/,
+# which doesn't exist on the Pages builder and stops the build.
+# Pages serves the case study at /case-study/, with the app's photos and narration from /public/.
+exclude:
+  - ios
+  - android
+  - node_modules
+  - dist
+  - demo-video
+  - scripts
+  - test
+  - assets
+  - package.json
+  - package-lock.json
+  - capacitor.config.json
+  - vite.config.js
