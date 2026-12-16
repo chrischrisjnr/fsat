@@ -9,9 +9,9 @@
 import argparse, json, math, os, shutil
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-NOTE_RECORDED = ("Tap through the prototype. Start the demo walk with your sound on: each mural's "
+NOTE_RECORDED = ("This is a working prototype. Tap through it. Start the demo walk with your sound on: each mural's "
                  "recorded story plays as the walker arrives.")
-NOTE_SPEECH = ("Tap through the prototype. Start the demo walk with your sound on: each mural's story is read "
+NOTE_SPEECH = ("This is a working prototype. Tap through it. Start the demo walk with your sound on: each mural's story is read "
                "out as the walker arrives. The app has its own recorded narration; this page uses your browser's voice.")
 
 

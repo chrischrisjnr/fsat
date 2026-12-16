@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Walk the walls: a self-guided audio tour of Frankston's street art</title>
+<title>Walk the walls: a proof-of-concept audio tour of Frankston's street art</title>
 <meta name="claude:search" content="A design case study page for a self-guided audio walking tour of Frankston's street art murals. The left column explains the problem, the idea and five design principles; the right column holds a working phone prototype of the app, with a demo walk that plays each mural's story as the walker arrives, a route map, a gallery of fifteen murals and a mural detail screen. Off-white editorial layout like a studio portfolio piece, with a black-and-white film-packaging style inside the phone.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,6 +17,9 @@ a{color:inherit}
 header.site{display:flex;justify-content:space-between;gap:16px;padding-top:40px;font-size:15px;font-weight:600}
 header.site a{text-decoration:none}
 main.site{display:grid;grid-template-columns:minmax(0,1fr) 430px;gap:clamp(32px,6vw,110px);padding-top:72px;padding-bottom:72px;align-items:start}
+.poc{display:inline-block;margin:0 0 22px;padding:5px 14px;border:1.5px solid var(--ink);border-radius:999px;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;line-height:1.4}
+.copy p.poc{color:var(--ink)}
+.copy strong{color:var(--ink);font-weight:600}
 h1.title{margin:0 0 28px;font-size:clamp(56px,8vw,92px);line-height:1;letter-spacing:-0.035em;font-weight:700}
 h1.title em{font-family:"Instrument Serif",serif;font-weight:400;letter-spacing:-0.01em}
 .copy p{margin:0 0 14px;color:var(--soft);max-width:62ch}
@@ -145,9 +148,10 @@ summary{font:17px var(--head);text-transform:uppercase;cursor:pointer;min-height
 
 <main class="site">
   <div class="copy">
+    <p class="poc">Proof of concept</p>
     <h1 class="title">Walk the <em>walls</em></h1>
     <p>A self-guided audio tour of Frankston's street art. Walk the city centre, and as you reach each mural, its story starts to play, like an audio guide in a gallery.</p>
-    <p>Proof of concept by Tuna Studio, built as a native iOS and Android app, with the same code running on the web. Not an official Frankston City Council product. Mural photos by World Street Art Hunter via Street Art Cities, used here for a non-commercial demo.</p>
+    <p><strong>This is a proof of concept, not a released app.</strong> Tuna Studio built it as a working iOS and Android prototype, with the same code running on the web. It is not an official Frankston City Council product. Mural photos by World Street Art Hunter via Street Art Cities, used here for a non-commercial demo.</p>
 
     <h2>The problem</h2>
     <p>Frankston has more than 90 murals and an award-winning guided tour. That tour runs on set Sundays at 11am, has to be booked five days ahead, and is called off in heat or heavy rain. The walls are there every day, but someone who turns up on a weekday afternoon has no way to hear the stories behind them.</p>
@@ -279,12 +283,12 @@ summary{font:17px var(--head);text-transform:uppercase;cursor:pointer;min-height
         </nav>
       </div>
     </div>
-    <p class="note">Tap through the prototype. Start the demo walk with your sound on: each mural's recorded story plays as the walker arrives.</p>
+    <p class="note">This is a working prototype. Tap through it. Start the demo walk with your sound on: each mural's recorded story plays as the walker arrives.</p>
   </div>
 </main>
 
 <footer class="site">
-  <span>Tuna Studio, Melbourne</span>
+  <span>A proof of concept by Tuna Studio, Melbourne</span>
   <a href="https://www.tuna.studio/">Back to tuna.studio ↗</a>
 </footer>
 
@@ -319,6 +323,9 @@ summary{font:17px var(--head);text-transform:uppercase;cursor:pointer;min-height
   };
   const audio = T.audioDir ? recorded() : (() => {
     const synth = window.speechSynthesis;
+    // Prefer an Australian voice when the device has one (e.g. Karen on Apple devices).
+    const aussie = () => { const vs = synth ? synth.getVoices() : []; return vs.find((v) => /^en[-_]AU$/i.test(v.lang) && v.localService) || vs.find((v) => /^en[-_]AU$/i.test(v.lang)) || null; };
+    if (synth) synth.getVoices();
     const L = { play: [], pause: [], ended: [], timeupdate: [] };
     const fire = (k) => L[k].forEach((f) => f());
     let text = '', paused = true, t0 = 0, spent = 0, timer = null, tick = null;
@@ -337,6 +344,7 @@ summary{font:17px var(--head);text-transform:uppercase;cursor:pointer;min-height
           if (this.fresh) {
             const u = new SpeechSynthesisUtterance(text);
             u.lang = 'en-AU'; u.rate = 1;
+            const v = aussie(); if (v) u.voice = v;
             u.onend = () => { if (!paused) done(); };
             u.onerror = () => { if (!paused) { stopTimers(); timer = setTimeout(done, 5000); } };
             synth.speak(u); this.fresh = false;
