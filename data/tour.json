@@ -1,0 +1,293 @@
+{
+  "id": "frankston-street-art-walk",
+  "title": "Frankston Street Art Walking Tours",
+  "subtitle": "An audio-guided walk through the murals of the Frankston Street Art Festival",
+  "start": {
+    "name": "Frankston Library forecourt",
+    "address": "60 Playne Street, Frankston VIC 3199",
+    "lat": -38.14585,
+    "lng": 145.12372
+  },
+  "intro": {
+    "id": "intro",
+    "title": "Welcome to the walk",
+    "narration": "Welcome to Frankston Street Art Walking Tours. Before we begin, we acknowledge the Bunurong people, the Traditional Custodians of the land and waters we are walking on, and pay our respects to their Elders past and present. Since 2018, Frankston's street art festival, which began life as The Big Picture Fest, has invited local, interstate and international artists to paint the walls of the city centre. Today there are close to a hundred murals hidden in its laneways, car parks and shopfronts, and the city's walking tours have twice won gold for Best Street Art Tour at the Australian Street Art Awards. This walk takes in fifteen of them over about two kilometres. You don't need to touch your phone. Just walk, and as you approach each mural, its story will begin to play automatically. We start right here, at the Frankston Library on Playne Street. Look up at the front wall of the library."
+  },
+  "outro": {
+    "id": "outro",
+    "title": "End of the walk",
+    "narration": "That's the end of our walk, but not the end of Frankston's murals. There are dozens more in Gallery Lane, Stiebel Place and the laneways off Thompson Street, and new walls appear with every festival. Thank you for walking with us, and keep looking up."
+  },
+  "stops": [
+    {
+      "id": "library-katira",
+      "title": "Untitled (Library wall)",
+      "artist": "Katherine Gailer (Katira)",
+      "artistHandle": "@katherine_gailer_art",
+      "year": 2023,
+      "festival": "The Big Picture Fest 2023",
+      "address": "Frankston Library, 60 Playne St",
+      "lat": -38.1457052,
+      "lng": 145.1236848,
+      "blurb": "A dreamy portrait wraps around the library's windows: a young woman in a star-flecked velvet jacket, butterflies and a sunset disc, with rainbow bands sweeping beneath.",
+      "images": [
+        "library-katira-0"
+      ],
+      "sourceUrl": "https://streetartcities.com/cities/frankston-vic/markers/b46049df-5760-4a71-b65b-d2f59107885b",
+      "narration": "Stop one. The front wall of the Frankston Library, painted by artist Katherine Gailer, who works under the name Katira, for The Big Picture Fest in 2023. Notice how she has turned an awkward wall, broken up by four square windows, into a single composition. A young woman stands in profile against a deep night-blue sky, her long dark hair falling over a velvet jacket scattered with tiny stars. Behind her, a huge sun glows from pink to orange. A crown of green leaves and red blossoms rises from her head, and in her hand she holds a blue flower as orange and yellow butterflies drift around her fingers. Along the bottom, rainbow bands sweep across the wall and out of the frame. It's a gentle, welcoming image for a public library: a moment of quiet curiosity, of looking closely at something small and beautiful. When you're ready, cross Playne Street and head for Arthurs Lane, where a whale is waiting."
+    },
+    {
+      "id": "the-messenger",
+      "title": "The Messenger",
+      "artist": "Julian Clavijo, assisted by Refuz",
+      "artistHandle": "@juliancla",
+      "year": 2021,
+      "festival": "The Big Picture Fest 2021",
+      "address": "Arthurs Lane",
+      "lat": -38.1453216,
+      "lng": 145.1216674,
+      "blurb": "A life-size humpback whale carries the last child on Earth through an eternal sunset, with a bonsai tree sealed under glass on its back.",
+      "images": [
+        "the-messenger-0",
+        "the-messenger-1",
+        "the-messenger-2"
+      ],
+      "sourceUrl": "https://streetartcities.com/cities/frankston-vic/markers/34020",
+      "narration": "Stop two. The Messenger, by Colombian-born, Melbourne-based artist Julian Clavijo, painted with fellow Colombian Camilo Delgado, known as Refuz, for The Big Picture Fest in 2021. The humpback whale gliding across this wall is life size. Riding on its back, perched in a shell, is a small child in an old leather helmet. According to the artist, this is the last human on the planet after the collapse of society, a figure who will wander the universe, forever a child, in an eternal sunset. The whale carries the last link between water, earth and air, the places where most creatures once lived. Look further along its back and you'll find a bonsai tree sealed inside a glass dome. For Clavijo, the bonsai holds the relative notion of time and space: a whole world, miniaturised and protected. Watch how the sky shifts from deep blue to violet, pink and fiery orange as your eye travels with the whale. The artist leaves the ending open, and invites you to imagine your own version of the story."
+    },
+    {
+      "id": "jason-parker",
+      "title": "Untitled (Plaza Lane)",
+      "artist": "Jason Parker, assisted by Connor McLennan and Jack Rowland",
+      "artistHandle": "",
+      "year": 2021,
+      "festival": "The Big Picture Fest 2021",
+      "address": "Plaza Lane, beside General Public",
+      "lat": -38.1449519,
+      "lng": 145.1210103,
+      "blurb": "A multi-storey embrace: two hooded figures dissolve into a waterfall of roses and poppies across a patchwork of painted panels.",
+      "images": [
+        "jason-parker-0"
+      ],
+      "sourceUrl": "https://streetartcities.com/cities/frankston-vic/markers/33926",
+      "narration": "Stop three. Look up. This multi-storey mural in Plaza Lane was painted by Jason Parker for The Big Picture Fest in 2021, with help from Connor McLennan and Jack Rowland. Rowland went on to become one of the feature artists of the 2026 festival. Two figures in hooded jackets lean into each other in a tight embrace. Their faces are hidden, so we can't tell who they are, and that's part of the point: this could be any two people, comforting one another. Below their shoulders, their bodies dissolve into a cascade of flowers, roses, poppies and blossoms in pinks, oranges and reds, spilling down the wall. The background is broken into a patchwork of panels, almost like a quilt or a collage of torn paper, which makes the whole tower feel layered and handmade. You'll get the best view from the ground here in Plaza Lane, or from the ramp up to the rooftop car park. On the way out, keep an eye out for Brett Piva's mural nearby, featuring native quandong fruit. Next, we head west to the Nepean Highway end of Thompson Lane."
+    },
+    {
+      "id": "mistery973",
+      "title": "Untitled (Thompson Lane)",
+      "artist": "Mistery973",
+      "artistHandle": "@mistery973",
+      "year": 2023,
+      "festival": "The Big Picture Fest 2023",
+      "address": "Thompson Lane, Nepean Hwy end",
+      "lat": -38.1439151,
+      "lng": 145.121028,
+      "blurb": "Old-school graffiti: dripping red wildstyle letters, two cartoon b-boys holding spray cans, and a haloed spray can with wings.",
+      "images": [
+        "mistery973-0",
+        "mistery973-1"
+      ],
+      "sourceUrl": "https://streetartcities.com/cities/frankston-vic/markers/d6e89c61-e92d-45f7-a0ea-09c229154036",
+      "narration": "Stop four. Welcome to Thompson Lane, one of the densest stretches of street art in Frankston. This first wall, at the Nepean Highway end, is by graffiti writer Mistery973, painted for The Big Picture Fest in 2023. Where many festival murals are portraits or landscapes, this one celebrates graffiti itself. Across the wall runs a burst of red lettering in the wildstyle tradition: interlocking, angular letters with sharp arrows and paint drips, so stylised that they're hard to read unless you know how. Look closely and you'll find the artist's tag tucked into the design. In front, two cartoon characters in oversized blue caps and bucket hats stand with spray cans in hand, the classic b-boy figures of hip-hop culture. And floating above them, a spray can with angel wings and a halo, a playful salute to the tool of the trade. Keep walking up the lane. The walls on both sides are painted, so take your time."
+    },
+    {
+      "id": "get-along-gang",
+      "title": "Get Along Gang",
+      "artist": "Ghostpatrol (David Booth) with Year 8 students of Monterey Secondary College",
+      "artistHandle": "@ghostpatrol",
+      "year": 2021,
+      "festival": "The Big Picture Fest",
+      "address": "Thompson Lane (rear of 461 Nepean Hwy)",
+      "lat": -38.1438625,
+      "lng": 145.1215984,
+      "blurb": "A row of bright, bold characters, each one designed by a Year 8 student as a portrait and a time capsule of who they were that year.",
+      "images": [
+        "get-along-gang-0",
+        "get-along-gang-1",
+        "get-along-gang-2"
+      ],
+      "sourceUrl": "https://streetartcities.com/cities/frankston-vic/markers/34222",
+      "narration": "Stop five. Get Along Gang, a collaboration between Melbourne artist David Booth, better known as Ghostpatrol, and a group of Year 8 students from Monterey Secondary College. Against a deep blue-violet background, a parade of characters lines up shoulder to shoulder: mushrooms, a sailing ship, a yin-yang symbol, a blue mask, a weary-looking yellow dog, a tree of red petals and fat, bubbly letters. Each character was created by one student. In the artist's words, the mural serves as a portrait and a time capsule, with each bright colourful character representing a student individually, sharing their personality, thoughts, feelings and interests at this time in their life. Ghostpatrol is known for his gentle, imaginative illustration, and you can see his clean outlines holding the whole crowd together, while every idea stays the students' own. Nearby in this lane you'll also find Maxine Gigliotti's Blue Banded Bees, and a mural by Smug, the artist who led the very first festival in 2018."
+    },
+    {
+      "id": "bin-chicken",
+      "title": "Moonlighting",
+      "artist": "Melanie Caple with Frankston High School students",
+      "artistHandle": "",
+      "year": 2021,
+      "festival": "The Big Picture Fest 2021",
+      "address": "Thompson Lane (rear of 9A Thompson St)",
+      "lat": -38.1439574,
+      "lng": 145.1219954,
+      "blurb": "The humble 'bin chicken' gets the hero treatment: an Australian white ibis strides past a golden sun, while a pelican glides over the bay.",
+      "images": [
+        "bin-chicken-0",
+        "bin-chicken-2",
+        "bin-chicken-1"
+      ],
+      "sourceUrl": "https://streetartcities.com/cities/frankston-vic/markers/34195",
+      "narration": "Stop six. Here, one of Australia's most loved and loathed birds finally gets its moment. This long wall was painted by artist Melanie Caple together with a team of Frankston High School students and their teacher, for The Big Picture Fest in 2021. Striding across the centre is an Australian white ibis, affectionately known as the bin chicken, with its black head, long curved beak and fluffy white body, set against a huge golden sun. Further along, a pelican glides on outstretched wings above bands of turquoise water, a nod to Port Phillip Bay just a few streets away. The style is flat, graphic and playful, with hot pink stripes, pastel triangles and navy waves, and spiky coastal plants framing the birds. The project has been described simply as pastels, play and native sea life. It's a reminder that the wildlife we walk past every day, even the bird raiding the rubbish bin, deserves a second look. From here, walk to the northern side of Thompson Street."
+    },
+    {
+      "id": "sad-eyed-lady",
+      "title": "Sad Eyed Lady of the Lower Copperhead Mangle",
+      "artist": "Hayden Dewar",
+      "artistHandle": "@hayden_dewar_artist",
+      "year": 2023,
+      "festival": "The Big Picture Fest 2023",
+      "address": "17 Thompson St",
+      "lat": -38.1434996,
+      "lng": 145.1217653,
+      "blurb": "A surreal machine of gears and wheels, a coiling serpent, tiny riders and a serene blue face, in electric blues, pinks and violets.",
+      "images": [
+        "sad-eyed-lady-1",
+        "sad-eyed-lady-0"
+      ],
+      "sourceUrl": "https://streetartcities.com/cities/frankston-vic/markers/befed99a-5dc6-442d-b4a1-2758787dfcf8",
+      "narration": "Stop seven. This one has the best title on the walk: Sad Eyed Lady of the Lower Copperhead Mangle, by Hayden Dewar, painted for The Big Picture Fest in 2023. The title may remind music lovers of Bob Dylan's song Sad Eyed Lady of the Lowlands, and like a Dylan lyric, the image is full of strange, dreamlike details that resist a single meaning. At its heart is an old-fashioned machine, all cogs, wheels and cranks, something like a mangle, the hand-cranked wringer once used to squeeze water out of laundry. Small figures ride and perch on it, one holding a long staff. A serpent, perhaps the copperhead of the title, coils through the lower left in a splash of blue. And on the right, a calm, pale blue face with closed eyes, the sad eyed lady herself perhaps, watches over the whole contraption. Electric blue, hot pink and violet tie everything together, and white blossoms frame the top corners. What story do you see in it? Next, head east along Thompson Street towards White Street Mall."
+    },
+    {
+      "id": "hard-thirteen",
+      "title": "Untitled (White Street Mall)",
+      "artist": "Hard Thirteen",
+      "artistHandle": "@hardthirteen",
+      "year": 2023,
+      "festival": "The Big Picture Fest 2023",
+      "address": "End of White Street Mall, opposite the cinema",
+      "lat": -38.1430426,
+      "lng": 145.122922,
+      "blurb": "A cosmic neon dreamscape: two sleeping women, icy peaks, burning planets and a hovering UFO. The words 'HARD' and '13' are hidden inside.",
+      "images": [
+        "hard-thirteen-1",
+        "hard-thirteen-0",
+        "hard-thirteen-2"
+      ],
+      "sourceUrl": "https://streetartcities.com/cities/frankston-vic/markers/c1225c88-c2c9-47f5-9f38-4aea094e3669",
+      "narration": "Stop eight. At the end of White Street Mall, facing the cinema, is a blast of neon by Indonesian artist Hard Thirteen, painted for The Big Picture Fest in 2023. Two women in profile, eyes closed, rest their heads against a cosmic landscape. Each wears a glowing jewel on her forehead, almost like a third eye, and the hair of one ripples like light seen through water. Around them, jagged mountains glow in acid green and hot pink, while snowy peaks run along the lower band of the wall. In the sky hang a blood-red planet, an exploding fiery sun and a flying saucer beaming down light. A pair of hands cradles a glowing green crystal. It feels like a dream, or a science fiction novel cover, painted with the precision of a spray can master. And here's a challenge: the artist has hidden the word HARD and the number 13 somewhere in the painting. Can you find them? When you're done, head south through the mall towards Wells Street."
+    },
+    {
+      "id": "janfa-rich",
+      "title": "Untitled (Wells Street laneway)",
+      "artist": "Olana Janfa and Abbey Rich",
+      "artistHandle": "@janf_bless & @abbey_rich",
+      "year": 2023,
+      "festival": "The Big Picture Fest 2023",
+      "address": "Laneway beside 9 Wells St",
+      "lat": -38.1439238,
+      "lng": 145.1243346,
+      "blurb": "Two artists, one long laneway: flat fields of tomato red, sunflower yellow and teal, figures carrying flowers, a white dove in flight.",
+      "images": [
+        "janfa-rich-1",
+        "janfa-rich-0"
+      ],
+      "sourceUrl": "https://streetartcities.com/cities/frankston-vic/markers/5a6d7dd3-f24d-4f05-a30a-65b6f1a85c0f",
+      "narration": "Stop nine. This narrow laneway off Wells Street is a collaboration between Ethiopian-Norwegian artist Olana Janfa and artist Abbey Rich, painted for The Big Picture Fest in 2023. It's hard to take in all at once, so walk its full length. The wall is built from big, flat fields of colour: sunflower yellow, tomato red, sky blue and teal. Across them move simple, stylised figures with long necks and calm faces. One, wrapped in a striped blue cloak, carries a bunch of flowers. A white dove flies overhead, trailing a looping line, and soft clusters of flowers float like clouds. Green shapes, like little dancing figures or leaves, tumble across the red, and wavy stripes ripple along the base like water. Janfa's figures often carry a sense of peace and connection, and Rich's playful shapes and colour bring an energy that keeps the eye moving. Together they turn a service lane into a celebration. Now make your way to Station Street, and the ramp up to the car park on the corner of Gallery Lane."
+    },
+    {
+      "id": "adnate",
+      "title": "Generational Knowledge",
+      "artist": "Matt Adnate, with assistance from @akweke_stories and @saladbowlart",
+      "artistHandle": "",
+      "year": 2022,
+      "festival": "The Big Picture Fest 2022",
+      "address": "Car park ramp, 7A Station St (corner of Gallery Lane)",
+      "lat": -38.1430255,
+      "lng": 145.12484,
+      "blurb": "An Elder and a child, side by side: Adnate's monumental portraits celebrate the passing of knowledge between generations.",
+      "images": [
+        "adnate-0"
+      ],
+      "sourceUrl": "https://streetartcities.com/cities/frankston-vic/markers/8d913095-e449-4ec2-bb82-670df094a9d8",
+      "narration": "Stop ten. Walk a little way up the car park ramp to take in this mural by Matt Adnate, one of Australia's most celebrated street artists, painted for The Big Picture Fest in 2022. Adnate is known around the world for his monumental, photo-realistic portraits of Aboriginal and Torres Strait Islander people. Here we see two faces. On the left, an older woman in glasses, her gaze steady and thoughtful. On the right, a young child with a broad smile, a headdress of white feathers, and white ochre markings across the face. Around them swirl concentric circles in pink and magenta, and lines of white and orange dots, drawing on Aboriginal visual language. Visit Frankston lists the work as Generational Knowledge, and describes it as showing the importance of the Aboriginal matriarchal society sharing knowledge with younger generations. The mural was supported by the First Peoples' Health and Wellbeing clinic, Wilson Parking and Frankston City Council. Notice how the wall slopes with the ramp, so the portraits seem to rise as you climb. Keep climbing to the rooftop for our next stop."
+    },
+    {
+      "id": "water-tower",
+      "radius": 15,
+      "title": "Untitled (Rooftop water tower)",
+      "artist": "Benjamin Knock",
+      "artistHandle": "@K_N_O_C_K",
+      "year": 2022,
+      "festival": "The Big Picture Fest 2022",
+      "address": "Rooftop car park, 7 Station St (stairwell to Stiebel Place)",
+      "lat": -38.143171,
+      "lng": 145.1246415,
+      "blurb": "An old water tower wrapped in white lilies, shards of chrome and floating bubbles, and an augmented-reality layer that bursts out of the wall.",
+      "images": [
+        "water-tower-1",
+        "water-tower-2",
+        "water-tower-0"
+      ],
+      "sourceUrl": "https://streetartcities.com/cities/frankston-vic/markers/6da68c22-7d7c-4aca-90b0-3ea050d9f9ce",
+      "narration": "Stop eleven. Up on the rooftop car park, an old water tower has been transformed by artist Benjamin Knock, for The Big Picture Fest in 2022. Knock wrapped the cylinder in a dark charcoal skin, then layered it with white lilies, glinting shards of chrome and glass, floating blue bubbles and a bold red ring. The effect is half botanical, half science fiction, as if the tower is being cracked open from the inside. This wall was also designed to work with augmented reality. Through the festival's Big Picture Series app, the shards and spheres appear to explode out of the tower and hang in the air above the car park. The work doesn't stop here, either: it continues down the stairwell to Stiebel Place. While you're on the roof, look around. The long walls up here were painted for the same festival, including a desert-like scene by 23rd Key and a mural of sports equipment and abstract patterns by Baxter. When you're ready, head back down and walk north to Ross Smith Lane, off Young Street."
+    },
+    {
+      "id": "dreaming-beyond-duality",
+      "title": "Dreaming Beyond Duality",
+      "artist": "Pete CTO",
+      "artistHandle": "",
+      "year": 2021,
+      "festival": "The Big Picture Fest 2021",
+      "address": "Ross Smith Lane",
+      "lat": -38.141583,
+      "lng": 145.1255305,
+      "blurb": "A realist portrait of a man the artist met on Frankston beach, set in a black-and-white op-art tunnel that spills onto the ground.",
+      "images": [
+        "dreaming-beyond-duality-0",
+        "dreaming-beyond-duality-1"
+      ],
+      "sourceUrl": "https://streetartcities.com/cities/frankston-vic/markers/34023",
+      "narration": "Stop twelve. Dreaming Beyond Duality, by Pete CTO, painted for The Big Picture Fest in 2021. The face at the centre belongs to a man the artist met on Frankston beach, rendered in warm, detailed realism, every line and highlight of the skin carefully built up with spray paint. Around him, the wall explodes into a black-and-white optical illusion: stripes and triangles that bend around the corner onto the adjoining wall and down onto the ground, pulling you into a kind of tunnel. Stand in different spots and watch the geometry shift. The contrast is deliberate. In the artist's words, the work is a speculative exploration into the possible architecture of reality, the inherent dualistic tendency. Cause and effect. Night and day, life and death. Black and white, flat and deep, human warmth and cold geometry, all held together on one wall. Just a few steps further along this lane, look up at the wall facing you for our next mural."
+    },
+    {
+      "id": "aghi",
+      "title": "Aghi",
+      "artist": "Vesod",
+      "artistHandle": "",
+      "year": 2020,
+      "festival": "The Big Picture Fest 2020",
+      "address": "12 Young St, viewed from Ross Smith Lane",
+      "lat": -38.1415798,
+      "lng": 145.1258765,
+      "blurb": "Italian artist Vesod's crouching figure is sliced into glassy, shifting planes. 'Aghi' means 'needles' in Italian.",
+      "images": [
+        "aghi-0"
+      ],
+      "sourceUrl": "https://streetartcities.com/cities/frankston-vic/markers/28334",
+      "narration": "Stop thirteen. Aghi, by Italian artist Vesod, painted for The Big Picture Fest in 2020. Aghi is the Italian word for needles. The wall shows a crouching human figure, painted in cool silvers, greys and violets, as if lit by moonlight or a cold screen. But the figure is broken up by sharp diagonal planes, like panes of glass or shards of a mirror, so that parts of the body seem to slip in and out of view. Look for the long, fine shapes cutting across the composition, and a needle-like form with its eye curling in the lower left corner. Vesod's work often plays with fragmentation and layered perspective, and here the effect is quietly unsettling: a person caught between surfaces, partly hidden, partly revealed. It's one of the older works on the walk, painted for the third festival, and it has held its power on this tough, sun-blasted wall. From here, head west to Beach Street, near the Bayside Shopping Centre."
+    },
+    {
+      "id": "flourishing",
+      "title": "Flourishing",
+      "artist": "María Peña",
+      "artistHandle": "",
+      "year": 2023,
+      "festival": "The Big Picture Fest 2023",
+      "address": "28A Beach St, former Myer wall outside Bayside",
+      "lat": -38.1408899,
+      "lng": 145.1247018,
+      "blurb": "Inspired by Agnès Varda: 'If we opened people up, we'd find landscapes.' A portrait bursts into a blooming river of red and gold flora.",
+      "images": [
+        "flourishing-0"
+      ],
+      "sourceUrl": "https://streetartcities.com/cities/frankston-vic/markers/01b123ac-e0ad-45b4-a1b1-ca5d321d975a",
+      "narration": "Stop fourteen. Flourishing, by Colombian visual artist María Peña, who is based in Melbourne. It was painted for The Big Picture Fest in 2023 on the wall of the former Myer store, under the awning here on Beach Street. Peña took her inspiration from the French filmmaker Agnès Varda, who once said: if we opened people up, we'd find landscapes. And that's exactly what you see. A young person in round glasses looks calmly out at us from a soft lavender wall. Their face is subtly fractured, like a mosaic. Then, from their head, a whole landscape bursts free: a river of red, coral, orange and golden-yellow flowers and leaves, curling and streaming out across the wall in both directions. It's an image about inner life, about the gardens, memories and feelings each of us carries inside. Our final stop is just around the corner, on the loading dock where Beach Street meets Evelyn Street. Look up. You can't miss it."
+    },
+    {
+      "id": "sofles",
+      "title": "Untitled (Bayside loading dock)",
+      "artist": "Sofles",
+      "artistHandle": "@sofles",
+      "year": 2023,
+      "festival": "The Big Picture Fest 2023",
+      "address": "Bayside Shopping Centre loading dock, corner Beach & Evelyn St",
+      "lat": -38.1403744,
+      "lng": 145.1239648,
+      "blurb": "A towering wall of turquoise and cobalt: a serene face, roses and rippling water, fractured like stained glass, by one of Australia's best-known graffiti writers.",
+      "images": [
+        "sofles-0"
+      ],
+      "sourceUrl": "https://streetartcities.com/cities/frankston-vic/markers/17a22e9e-88ca-44f5-bb3e-4de6f8e45d7f",
+      "narration": "Stop fifteen, our final mural. High above the Bayside loading dock is this huge work by Sofles, one of Australia's best-known graffiti writers, painted for The Big Picture Fest in 2023. Sofles made his name with explosive, technically dazzling lettering, and you can feel that graffiti energy here, even though this is a figurative piece. The whole wall is painted in a cool palette of turquoise, teal and cobalt blue. A woman's face, eyes closed and serene, emerges in profile, surrounded by roses, flowing hair and rippling water. Everything is broken into angular, faceted shapes, like stained glass or light refracted through the sea. Standing here, a few hundred metres from Frankston's beach, it feels like the whole wall is underwater. It's a fitting place to end: a work that started from the spray can and the street, now one of the biggest canvases in the city."
+    }
+  ]
+}

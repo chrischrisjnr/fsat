@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="format-detection" content="telephone=no" />
+    <title>Frankston Street Art Walking Tours — murals, told as you arrive</title>
+    <meta name="description" content="A free, location-triggered audio guide to the murals of the Frankston Street Art Festival. Walk, and each mural tells its story as you arrive." />
+    <meta name="theme-color" content="#f6f4ef" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+    <link rel="preload" href="/fonts/FjallaOne-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/InstrumentSerif-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/LeagueGothic-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Art Walks" />
+    <meta name="application-name" content="Frankston Street Art Walking Tours" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap">
+        <a class="wordmark" href="#/" aria-label="Frankston Street Art Walking Tours, home"></a>
+        <nav class="nav" aria-label="Main">
+          <a href="#/murals" data-nav="murals">Murals</a>
+          <a href="#/about" data-nav="about">About</a>
+          <a class="btn" href="#/tour" data-nav="tour">Map</a>
+        </nav>
+      </div>
+    </header>
+
+    <div id="toasts" class="toasts" aria-live="polite"></div>
+
+    <main id="main" tabindex="-1"></main>
+
+    <!-- Persistent "now playing" band: survives route changes. -->
+    <section id="player" class="player" aria-label="Audio guide" hidden></section>
+
+    <!-- App navigation on phones (and always inside the native app). -->
+    <nav id="tabbar" class="tabbar" aria-label="App"></nav>
+
+    <noscript>
+      <div class="wrap"><p>This audio guide needs JavaScript to follow your location and play each mural's story.</p></div>
+    </noscript>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

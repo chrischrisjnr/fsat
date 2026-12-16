@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Walk the walls: a proof-of-concept audio tour of Frankston's street art</title>
+<meta name="claude:search" content="A design case study page for a self-guided audio walking tour of Frankston's street art murals. The left column explains the problem, the idea and five design principles; the right column holds a working phone prototype of the app, with a demo walk that plays each mural's story as the walker arrives, a route map, a gallery of fifteen murals and a mural detail screen. Off-white editorial layout like a studio portfolio piece, with a black-and-white film-packaging style inside the phone.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Fjalla+One&family=League+Gothic&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#F7F6F2;--ink:#141414;--soft:#55554F;--line:#D8D6CF;--red:#E5473F}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Inter Tight",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.site{max-width:1240px;margin:0 auto;padding-inline:clamp(20px,6vw,110px)}
+header.site{display:flex;justify-content:space-between;gap:16px;padding-top:40px;font-size:15px;font-weight:600}
+header.site a{text-decoration:none}
+main.site{display:grid;grid-template-columns:minmax(0,1fr) 430px;gap:clamp(32px,6vw,110px);padding-top:72px;padding-bottom:72px;align-items:start}
+.poc{display:inline-block;margin:0 0 22px;padding:5px 14px;border:1.5px solid var(--ink);border-radius:999px;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;line-height:1.4}
+.copy p.poc{color:var(--ink)}
+.copy strong{color:var(--ink);font-weight:600}
+h1.title{margin:0 0 28px;font-size:clamp(56px,8vw,92px);line-height:1;letter-spacing:-0.035em;font-weight:700}
+h1.title em{font-family:"Instrument Serif",serif;font-weight:400;letter-spacing:-0.01em}
+.copy p{margin:0 0 14px;color:var(--soft);max-width:62ch}
+.copy h2{margin:44px 0 10px;font-size:22px;font-weight:600;letter-spacing:-0.01em}
+.copy ol{list-style:none;margin:0;padding:0;border-top:1px solid var(--line);max-width:62ch}
+.copy ol li{display:grid;grid-template-columns:34px 1fr;padding:14px 0;border-bottom:1px solid var(--line);color:var(--soft)}
+.copy ol b{color:var(--ink);font-weight:600}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;max-width:62ch;margin-top:22px}
+.facts div{background:var(--bg);padding:14px 16px;font-size:14px;color:var(--soft);line-height:1.4}
+.facts b{display:block;font-size:22px;color:var(--ink);font-weight:600;margin-bottom:2px}
+.small{font-size:14px}
+.copy ul.caveats{list-style:none;margin:0;padding:0;border-top:1px solid var(--line);max-width:62ch;font-size:15px}
+.copy ul.caveats li{padding:10px 0;border-bottom:1px solid var(--line);color:var(--soft)}
+.copy ul.caveats b{color:var(--ink);font-weight:600}
+.proto{position:sticky;top:24px;display:flex;flex-direction:column;align-items:center;gap:18px}
+.tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.tabs button{font:500 14px "Inter Tight",sans-serif;display:flex;align-items:center;gap:8px;min-height:40px;padding:0 14px 0 6px;border-radius:20px;border:1px solid var(--line);background:#FFF;color:var(--ink);cursor:pointer}
+.tabs button span{width:24px;height:24px;border-radius:12px;background:#EFEDE7;display:grid;place-items:center;font-size:12px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:#FFF;border-color:var(--ink)}
+.tabs button[aria-pressed=true] span{background:var(--red);color:#FFF}
+:focus-visible{outline:3px solid #2E6FB7;outline-offset:2px}
+.phone{width:min(100%,390px);height:800px;border:12px solid #141414;border-radius:52px;background:#f6f4ef;overflow:hidden;box-shadow:0 30px 60px -30px rgba(20,20,20,.35);position:relative}
+.note{font-size:14px;color:var(--soft);text-align:center;max-width:340px;margin:0}
+footer.site{display:flex;justify-content:space-between;gap:16px;border-top:1px solid var(--ink);padding-top:22px;padding-bottom:48px;font-size:14px}
+footer.site a{font-weight:600;text-underline-offset:4px}
+@media(max-width:980px){main.site{grid-template-columns:minmax(0,1fr)}.proto{position:static}}
+
+/* ---------- The app, in its own Automono style ---------- */
+.app{--paper:#f6f4ef;--ink:#0f0f0f;--ink2:rgba(15,15,15,.66);--ink3:rgba(15,15,15,.5);--head:"Fjalla One","Arial Narrow",sans-serif;--body:"Instrument Serif",Georgia,serif;--edge:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  position:absolute;inset:0;display:flex;flex-direction:column;background:var(--paper);color:var(--ink);font:19px/1.38 var(--body)}
+.app button{font:inherit;color:inherit;cursor:pointer}
+.app a{color:inherit}
+.scroll{flex:1;overflow-y:auto;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.v{display:none}.v.on{display:block}
+.pad{padding:18px}
+.lbl,.btn,.h,.tab,.num{font-family:var(--head);font-weight:400;letter-spacing:-0.012em;line-height:1.06}
+.lbl,.btn,.tab{text-transform:uppercase}
+.lbl{font-size:13px}
+.edge{font-family:var(--edge);font-size:10px;letter-spacing:.12em;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.h1{font-family:var(--head);font-size:40px;line-height:1.04;margin:10px 0 0}
+.h2{font-family:var(--head);font-size:32px;line-height:1.04;margin:0 0 8px}
+.h3{font-family:var(--head);font-size:20px;line-height:1.1;margin:0 0 4px}
+.lede{color:var(--ink2);margin:10px 0 0;font-size:20px}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:10px 16px;background:var(--ink);color:var(--paper)!important;border:1.5px solid var(--ink);font-size:17px;text-align:left;width:100%}
+.btn small{display:block;font-size:10px;opacity:.75;margin-bottom:3px}
+.ghost{background:transparent;color:var(--ink)!important}
+.sm{min-height:44px;font-size:14px;width:auto}
+.cta{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.lockwrap{container-type:inline-size;margin:16px 0 0}
+/* Scale the lockup with the screen so the stats never run off the edge. */
+.lockup{--cap:min(34px,calc((100cqi - 4px) / 10.8));display:flex;align-items:flex-start;gap:calc(var(--cap)*.34);margin:0;white-space:nowrap}
+.lockup img{height:calc(var(--cap)*3.324);width:auto;flex:none}
+.lockup i{width:2px;align-self:stretch;background:var(--ink);flex:none}
+.lockup span{display:grid;font:calc(var(--cap)/.735)/calc(var(--cap)*1.12) "League Gothic",var(--head);text-transform:uppercase;margin-top:calc(var(--cap)*-.018)}
+.frame{position:relative;display:block;border:1.5px solid var(--ink);margin-top:18px;background:#ddd}
+.frame img,.media img{display:block;width:100%;height:100%;object-fit:cover;background-size:cover}
+.frame img{aspect-ratio:4/5}
+.tag{position:absolute;top:10px;background:var(--paper);border:1.5px solid var(--ink);padding:5px 7px;font:12px/1 var(--head);text-transform:uppercase;max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag.l{left:10px}.tag.r{right:10px}
+.cap{display:flex;justify-content:space-between;gap:10px;padding-top:6px}
+.strip{background:var(--ink);color:var(--paper);padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:22px}
+.strip .edge{color:rgba(246,244,239,.7)}
+.steps{border:1.5px solid var(--ink);background:#fff;margin-top:6px}
+.steps div{padding:14px;border-top:1.5px solid var(--ink)}
+.steps div:first-child{border-top:0}
+.steps p{margin:0;font-size:17px;color:var(--ink2)}
+.num{font-size:28px;display:block;margin-bottom:4px}
+.sec{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1.5px solid var(--ink);padding-bottom:6px;margin:26px 0 12px}
+.band{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--ink);color:var(--paper);padding:9px 12px}
+.band .edge{color:rgba(246,244,239,.7)}
+.map{border:1.5px solid var(--ink);background:#fff;position:relative}
+.map svg{display:block;width:100%;height:auto}
+.box{display:block;border:1.5px solid var(--ink);background:#fff;text-decoration:none;margin-top:12px;width:100%;padding:0;text-align:left}
+.next{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;padding:10px}
+.next img{width:64px;height:64px;object-fit:cover;display:block}
+.muted{color:var(--ink2);font-size:17px}
+.frames{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:3px;list-style:none;margin:8px 0 0;padding:5px;background:var(--ink)}
+.frames li{aspect-ratio:3/4;background:rgba(246,244,239,.16)}
+.frames li.on{background:var(--paper)}
+.frames li.play{background:var(--paper);animation:blink 1s steps(2,start) infinite}
+@keyframes blink{to{opacity:.25}}
+.rows{list-style:none;margin:10px 0 0;padding:0}
+.rows li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--ink)}
+.rows button{background:none;border:0;padding:0;text-align:left;min-height:40px}
+.pin{width:26px;height:26px;display:grid;place-items:center;border:1.5px solid var(--ink);font:12px/1 var(--head)}
+.pin.on{background:var(--ink);color:var(--paper)}
+.rt{display:block;font:17px/1.15 var(--head);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rows .muted{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.stocks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.stock{background:#fff;border:1.5px solid var(--ink);padding:0;text-align:left;display:flex;flex-direction:column}
+.stock header{display:flex;justify-content:space-between;background:var(--ink);color:var(--paper);padding:8px 9px 5px;font:22px/1 var(--head)}
+.stock .media{aspect-ratio:4/5;border-bottom:1.5px solid var(--ink);overflow:hidden}
+.stock.heard img{filter:grayscale(1) contrast(1.08)}
+.stock .b{padding:9px}
+.stock .h3{font-size:16px}
+.stock .sa{display:block;margin:0 0 6px;font-size:15px;line-height:1.25;color:var(--ink2)}
+.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-block:1.5px solid var(--ink)}
+.gal::-webkit-scrollbar{display:none}
+.gal img{flex:0 0 100%;width:100%;aspect-ratio:4/3;object-fit:cover;scroll-snap-align:start;background-size:cover}
+.transcript{font-size:17px;color:var(--ink2);margin:8px 0 0}
+details{border-top:1.5px solid var(--ink);margin-top:16px;padding-top:10px}
+summary{font:17px var(--head);text-transform:uppercase;cursor:pointer;min-height:32px}
+.check{display:grid;grid-template-columns:26px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--ink);cursor:pointer}
+.check input{width:22px;height:22px;accent-color:#0f0f0f;margin:2px 0 0}
+.ink{background:var(--ink);color:var(--paper);text-align:center;padding:40px 18px;margin:22px -18px -18px}
+.ink .h1{font-size:46px}
+.ink p{color:rgba(246,244,239,.75);font-size:17px}
+.player{background:var(--paper);border-top:1.5px solid var(--ink);display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:10px;align-items:center;padding:8px 12px}
+.player[hidden]{display:none}
+.player img{width:44px;height:44px;object-fit:cover;display:block}
+.player .rt{font-size:15px}
+.bar{height:3px;background:rgba(15,15,15,.15);margin-top:5px}
+.bar i{display:block;height:100%;width:0;background:var(--ink)}
+.icon{width:44px;height:44px;border:1.5px solid var(--ink);background:var(--ink);color:var(--paper)!important;display:grid;place-items:center;padding:0}
+.tabbar{display:grid;grid-template-columns:repeat(4,1fr);border-top:1.5px solid var(--ink);background:var(--paper);padding-bottom:8px}
+.tab{background:none;border:0;min-height:58px;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.tab[aria-current=page]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.toast{position:absolute;left:12px;right:12px;top:12px;background:var(--ink);color:var(--paper);padding:10px 12px;font-size:16px;z-index:5}
+.toast[hidden]{display:none}
+.walker{transition:none}
+@media(prefers-reduced-motion:reduce){.frames li.play{animation:none}}
+</style>
+</head>
+<body>
+<header class="site">
+  <a href="https://www.tuna.studio/">Christopher Costuna</a>
+  <a href="mailto:chris@tuna.studio">chris@tuna.studio</a>
+</header>
+
+<main class="site">
+  <div class="copy">
+    <p class="poc">Proof of concept</p>
+    <h1 class="title">Walk the <em>walls</em></h1>
+    <p>A self-guided audio tour of Frankston's street art. Each mural's story plays as you reach it, like an audio guide in a gallery.</p>
+    <p><strong>A proof of concept, not a released app.</strong> Not affiliated with Frankston City Council. Photos by World Street Art Hunter via Street Art Cities, used for a non-commercial demo.</p>
+
+    <h2>The problem</h2>
+    <p>Frankston has more than 90 murals, but its guided tour runs only on set Sundays, must be booked five days ahead and is cancelled in heat or rain.</p>
+
+    <h2>The idea</h2>
+    <p>Put the tour in your pocket. Walk with headphones in, and each story starts within 20 metres of its wall, even with no signal.</p>
+
+    <div class="facts" aria-label="The tour in numbers">
+      <div><b>15</b>murals</div>
+      <div><b>2.1 km</b>on foot</div>
+      <div><b>16 min</b>of stories</div>
+      <div><b>20 m</b>to trigger</div>
+    </div>
+
+    <h2>Design principles</h2>
+    <ol>
+      <li><span>1</span><span><b>Eyes up, phone down.</b> Stories play on arrival, even with the screen locked.</span></li>
+      <li><span>2</span><span><b>Never interrupt.</b> Nearby murals wait their turn.</span></li>
+      <li><span>3</span><span><b>Forgive the GPS.</b> Stories start at 22 m, release at 40 m and ignore poor readings.</span></li>
+      <li><span>4</span><span><b>Work offline.</b> The route, stories and photos live in the app.</span></li>
+      <li><span>5</span><span><b>Open to everyone.</b> Free, with a transcript for every stop.</span></li>
+    </ol>
+
+    <h2>Caveats</h2>
+    <ul class="caveats">
+      <li><b>Mural details</b> (titles, artists, years, festivals and locations) were taken from Street Art Cities listings and published council and festival pages.</li>
+      <li><b>Photos</b> are by World Street Art Hunter via Street Art Cities. They haven't been cleared with the photographer or the artists.</li>
+      <li><b>Stories, transcripts and this page's text</b> were written by an AI language model (Claude) from that online material. The artists and the council haven't reviewed them, and they may contain errors. Descriptions of the artworks are interpretive.</li>
+      <li><b>The voice</b> is synthetic: the open-weight Kokoro text-to-speech model.</li>
+      <li><b>The walking route</b> comes from OpenStreetMap data. Tour times and booking rules are from the Frankston Arts Centre website, December 2026.</li>
+    </ul>
+    <p class="small" style="margin-top:22px">Built with Capacitor for iOS and Android.</p>
+  </div>
+
+  <div class="proto">
+    <nav class="tabs" aria-label="Prototype screens">
+      <button data-shot="home" aria-pressed="true"><span>1</span>Start</button>
+      <button data-shot="walk" aria-pressed="false"><span>2</span>Demo walk</button>
+      <button data-shot="murals" aria-pressed="false"><span>3</span>The murals</button>
+      <button data-shot="stop" aria-pressed="false"><span>4</span>A mural</button>
+      <button data-shot="about" aria-pressed="false"><span>5</span>About</button>
+    </nav>
+
+    <div class="phone">
+      <div class="app" id="app">
+        <div class="toast" id="toast" role="status" hidden></div>
+        <div class="scroll" id="scroll">
+
+          <section class="v on" data-v="home" aria-label="Start">
+            <div class="pad">
+              <p class="lbl" style="margin:6px 0 0">Self-guided audio tour</p>
+              <div class="lockwrap"><h2 class="lockup" style="font-weight:400">
+                <img src="../public/brand/logotype.svg" alt="Frankston Street Art Walking Tours">
+                <i aria-hidden="true"></i>
+                <span><span id="nMurals">15</span><span>Murals</span><span>2.1 km</span></span>
+              </h2></div>
+              <p class="lede">Walk. Listen. Look up. As you reach each mural in Frankston's laneways, its story starts to play, like an audio guide in a&nbsp;gallery.</p>
+              <div class="cta">
+                <button class="btn" data-act="gps"><span><small>Begin at the library</small>Start the walk</span></button>
+                <button class="btn ghost" data-act="demo">Try a demo walk</button>
+              </div>
+              <span class="edge" style="margin-top:12px">≈ 58 MIN ▸ FREE ▸ FROM THE LIBRARY</span>
+              <button class="frame" data-open="library-katira" style="padding:0;width:100%;text-align:left" aria-label="Stop 1: Untitled (Library wall) by Katherine Gailer">
+                <img id="heroImg" alt="" src="">
+                <span class="tag l">Stop 01</span><span class="tag r">Katherine Gailer</span>
+              </button>
+              <div class="cap"><span class="edge">FRANKSTON LIBRARY ▸ 2023</span><span class="edge">PHOTO · WORLD STREET ART HUNTER</span></div>
+            </div>
+            <div class="strip"><span class="h3" style="margin:0;font-size:18px">No guide to follow. No buttons to press.</span><span class="edge">AUTO PLAY ● ON</span></div>
+            <div class="pad">
+              <div class="sec"><span class="lbl">Process</span><span class="edge">3 STEPS</span></div>
+              <p class="h2">Walk. Arrive. Listen.</p>
+              <div class="steps">
+                <div><span class="num">01</span><p class="h3">Walk</p><p>Start at the Frankston Library forecourt, 60 Playne Street. Tap Start and allow location access.</p></div>
+                <div><span class="num">02</span><p class="h3">Arrive</p><p>Come within about twenty metres of a mural and its story begins. Arrive mid-story? The next one waits its turn.</p></div>
+                <div><span class="num">03</span><p class="h3">Listen</p><p>Pocket the phone, headphones in. Every story has a transcript, and the walk works offline.</p></div>
+              </div>
+              <div class="ink"><p class="lbl" style="color:rgba(246,244,239,.75)">The house rule</p><p class="h1">Eyes up. Phone&nbsp;down.</p><p>The guide speaks when you arrive, so you can keep your eyes on the art. Some walls are in working car parks and laneways: mind the traffic.</p></div>
+            </div>
+          </section>
+
+          <section class="v" data-v="walk" aria-label="Map and demo walk">
+            <div class="map">
+              <svg id="map" viewBox="0 0 354 300" role="img" aria-label="Map of the walking route and the fifteen murals"></svg>
+            </div>
+            <div class="pad" style="padding-top:12px">
+              <div class="band" id="status"><span class="lbl">Not started</span><span class="edge">START ▸ FRANKSTON LIBRARY FORECOURT</span></div>
+              <div id="next"></div>
+              <div class="ctrl" id="ctrl"></div>
+              <div style="margin-top:16px" class="sec"><span class="lbl">Heard</span><span class="edge" id="heardCount">00 / 15 EXP</span></div>
+              <ol class="frames" id="frames" aria-label="Murals heard"></ol>
+              <ol class="rows" id="rows"></ol>
+            </div>
+          </section>
+
+          <section class="v" data-v="murals" aria-label="The murals">
+            <div class="pad">
+              <div class="sec"><span class="lbl">The murals</span><span class="edge">ROLL 01 ▸ 15 EXP</span></div>
+              <p class="h1">On the wall.</p>
+              <p class="lede">15 stops, about 2.1 km on foot, and around 58 minutes with every story.</p>
+              <div class="stocks" id="stocks"></div>
+            </div>
+          </section>
+
+          <section class="v" data-v="stop" aria-label="A mural" id="stopView"></section>
+
+          <section class="v" data-v="about" aria-label="About">
+            <div class="pad">
+              <div class="sec"><span class="lbl">About</span><span class="edge">PROOF OF CONCEPT</span></div>
+              <p class="h1">A gallery guide for the street.</p>
+              <p class="lede">An audio walking tour for the Frankston Street Art Festival. Every mural tells its own story the moment you&nbsp;arrive.</p>
+              <div class="sec"><span class="lbl">Settings</span><span class="edge">ON / OFF</span></div>
+              <label class="check"><input type="checkbox" checked><span><span class="h3">Play stories on arrival</span><span class="muted" style="display:block">Turn off to get a notice instead, then tap to listen.</span></span></label>
+              <label class="check"><input type="checkbox" checked><span><span class="h3">Haptics on arrival</span><span class="muted" style="display:block">A double tap when you reach a mural.</span></span></label>
+              <label class="check"><input type="checkbox"><span><span class="h3">Keep the screen on</span><span class="muted" style="display:block">Optional: the app keeps guiding you with the screen locked.</span></span></label>
+              <div class="sec"><span class="lbl">Offline</span><span class="edge">ON BOARD</span></div>
+              <p style="margin:0">All fifteen stories and photographs are inside the app. Only the street map needs data, and tiles you've seen are kept.</p>
+              <div class="sec"><span class="lbl">Credits</span><span class="edge">TECHNICAL DATA</span></div>
+              <details open><summary>The murals</summary><p class="transcript">By the artists named on each stop, commissioned through Frankston City Council's Big Picture Fest, now the Frankston Street Art Festival.</p></details>
+              <details><summary>The photographs</summary><p class="transcript">By World Street Art Hunter, via Street Art Cities. Not yet cleared with the photographer or the artists.</p></details>
+              <details><summary>The narration</summary><p class="transcript">Written by an AI language model from published festival, council and artist descriptions, and voiced by the open-weight Kokoro text-to-speech model. Not reviewed by the artists or the council. Descriptions of the artworks are interpretive.</p></details>
+              <details><summary>The map</summary><p class="transcript">Route data © OpenStreetMap contributors.</p></details>
+            </div>
+          </section>
+
+        </div>
+
+        <div class="player" id="player" hidden>
+          <img id="pImg" alt="">
+          <div><span class="rt" id="pTitle"></span><span class="edge" id="pSub"></span><div class="bar"><i id="pBar"></i></div></div>
+          <button class="icon" id="pBtn" aria-label="Pause"></button>
+        </div>
+        <nav class="tabbar" aria-label="App">
+          <button class="tab" data-tab="home"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 20l3-16M15 20l3-16"/><circle cx="9" cy="4" r="1.5"/></svg>Walk</button>
+          <button class="tab" data-tab="walk"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Map</button>
+          <button class="tab" data-tab="murals"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/></svg>Murals</button>
+          <button class="tab" data-tab="about"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>About</button>
+        </nav>
+      </div>
+    </div>
+    <p class="note">This is a working prototype. Tap through it. Start the demo walk with your sound on: each mural's recorded story plays as the walker arrives.</p>
+  </div>
+</main>
+
+<footer class="site">
+  <span>A proof of concept by Tuna Studio, Melbourne</span>
+  <a href="https://www.tuna.studio/">Back to tuna.studio ↗</a>
+</footer>
+
+<script type="application/json" id="tour">{"stops": [{"id": "library-katira", "n": 1, "title": "Untitled (Library wall)", "artist": "Katherine Gailer (Katira)", "year": 2023, "festival": "The Big Picture Fest 2023", "address": "Frankston Library, 60 Playne St", "blurb": "A dreamy portrait wraps around the library's windows: a young woman in a star-flecked velvet jacket, butterflies and a sunset disc, with rainbow bands sweeping beneath.", "narration": "Stop one. The front wall of the Frankston Library, painted by artist Katherine Gailer, who works under the name Katira, for The Big Picture Fest in 2023. Notice how she has turned an awkward wall, broken up by four square windows, into a single composition. A young woman stands in profile against a deep night-blue sky, her long dark hair falling over a velvet jacket scattered with tiny stars. Behind her, a huge sun glows from pink to orange. A crown of green leaves and red blossoms rises from her head, and in her hand she holds a blue flower as orange and yellow butterflies drift around her fingers. Along the bottom, rainbow bands sweep across the wall and out of the frame. It's a gentle, welcoming image for a public library: a moment of quiet curiosity, of looking closely at something small and beautiful. When you're ready, cross Playne Street and head for Arthurs Lane, where a whale is waiting.", "duration": 60.7, "images": ["library-katira-0"], "lqip": "data:image/webp;base64,UklGRsIAAABXRUJQVlA4ILYAAADQBQCdASoYACAAPu1kqk2ppaQiMBgMATAdiWwAnTLrUygUIw8+VW3dDxc3OLvX5Hb0q5j8GnGAAP7QwvAJlqdxzdDkU54FHH3SysYnt5ZcE+KTkm7PvvENC8qFs8TNG1NcJZ79kaDrXng0TgA/JK8sqzkxhJquBRy5Z8yRBX94fL8oEepBEDfuurHwr8rt3GeJ6w8dShm3XF0a+ixReS1MKUa8tTXcJ9t0DTxwrq3bTcjjSXBwAA==", "lqips": ["data:image/webp;base64,UklGRsIAAABXRUJQVlA4ILYAAADQBQCdASoYACAAPu1kqk2ppaQiMBgMATAdiWwAnTLrUygUIw8+VW3dDxc3OLvX5Hb0q5j8GnGAAP7QwvAJlqdxzdDkU54FHH3SysYnt5ZcE+KTkm7PvvENC8qFs8TNG1NcJZ79kaDrXng0TgA/JK8sqzkxhJquBRy5Z8yRBX94fL8oEepBEDfuurHwr8rt3GeJ6w8dShm3XF0a+ixReS1MKUa8tTXcJ9t0DTxwrq3bTcjjSXBwAA=="], "xy": [186.8, 263.5]}, {"id": "the-messenger", "n": 2, "title": "The Messenger", "artist": "Julian Clavijo, assisted by Refuz", "year": 2021, "festival": "The Big Picture Fest 2021", "address": "Arthurs Lane", "blurb": "A life-size humpback whale carries the last child on Earth through an eternal sunset, with a bonsai tree sealed under glass on its back.", "narration": "Stop two. The Messenger, by Colombian-born, Melbourne-based artist Julian Clavijo, painted with fellow Colombian Camilo Delgado, known as Refuz, for The Big Picture Fest in 2021. The humpback whale gliding across this wall is life size. Riding on its back, perched in a shell, is a small child in an old leather helmet. According to the artist, this is the last human on the planet after the collapse of society, a figure who will wander the universe, forever a child, in an eternal sunset. The whale carries the last link between water, earth and air, the places where most creatures once lived. Look further along its back and you'll find a bonsai tree sealed inside a glass dome. For Clavijo, the bonsai holds the relative notion of time and space: a whole world, miniaturised and protected. Watch how the sky shifts from deep blue to violet, pink and fiery orange as your eye travels with the whale. The artist leaves the ending open, and invites you to imagine your own version of the story.", "duration": 66.4, "images": ["the-messenger-0", "the-messenger-1", "the-messenger-2"], "lqip": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAADQAwCdASoYAA4APu1mq04ppaQiMAgBMB2JZgCdACHZlZy+xRhFLAAA/lhxUGqkpNugy6h9oOCP6waJNMU/4gR47/ncFFsBGwnKXbgj4JVkPcXkYMCJsWTMzdv32F67PwG0EoWTUOJgAA==", "lqips": ["data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAADQAwCdASoYAA4APu1mq04ppaQiMAgBMB2JZgCdACHZlZy+xRhFLAAA/lhxUGqkpNugy6h9oOCP6waJNMU/4gR47/ncFFsBGwnKXbgj4JVkPcXkYMCJsWTMzdv32F67PwG0EoWTUOJgAA==", "data:image/webp;base64,UklGRp4AAABXRUJQVlA4IJIAAACQBQCdASoYABgAPu1mqk4ppaQiMAgBMB2JaACdMoR+ACluVbLOejR2hpIKSebc9iyqoUaQoAD9yzr3CmjXGI1MZ+XX5k9+bnPAAxX8AtDK3sWiMWB7NdAUUmKMWl+2zvQKB4KqMgB8EhJk5k5WKFtFeMqni+LguNXDVSK/U5Pe2oR1kgS7MMqSN06NdMyPHDbwAA==", "data:image/webp;base64,UklGRpoAAABXRUJQVlA4II4AAACQBQCdASoYABgAPu1oqk+ppiOiKA1RMB2JZACsMsdBWm7fFG5fPsLdmK4Jipoybag+v2PUMAD8grgz6m8dZK6W+x9iElftP321Tjur1KCd7e2tJaXXUJcT4o/JOoflJ12P48TnpyZrzeGc0fsO15Yy5K2EyU5+APMuEJN5RQkj9GQXmFoLBpelP7RBQAAA"], "xy": [115.2, 246.2]}, {"id": "jason-parker", "n": 3, "title": "Untitled (Plaza Lane)", "artist": "Jason Parker, assisted by Connor McLennan and Jack Rowland", "year": 2021, "festival": "The Big Picture Fest 2021", "address": "Plaza Lane, beside General Public", "blurb": "A multi-storey embrace: two hooded figures dissolve into a waterfall of roses and poppies across a patchwork of painted panels.", "narration": "Stop three. Look up. This multi-storey mural in Plaza Lane was painted by Jason Parker for The Big Picture Fest in 2021, with help from Connor McLennan and Jack Rowland. Rowland went on to become one of the feature artists of the 2026 festival. Two figures in hooded jackets lean into each other in a tight embrace. Their faces are hidden, so we can't tell who they are, and that's part of the point: this could be any two people, comforting one another. Below their shoulders, their bodies dissolve into a cascade of flowers, roses, poppies and blossoms in pinks, oranges and reds, spilling down the wall. The background is broken into a patchwork of panels, almost like a quilt or a collage of torn paper, which makes the whole tower feel layered and handmade. You'll get the best view from the ground here in Plaza Lane, or from the ramp up to the rooftop car park. On the way out, keep an eye out for Brett Piva's mural nearby, featuring native quandong fruit. Next, we head west to the Nepean Highway end of Thompson Lane.", "duration": 68.5, "images": ["jason-parker-0"], "lqip": "data:image/webp;base64,UklGRsIAAABXRUJQVlA4ILYAAACwBQCdASoYABgAPu1qpU4ppqMiMBgMATAdiWYAnSD/AWOGBn1F8/Il8tdR2CRk8Gt3HQ+w/agA/lKMKPyhEmtU0jFDA58T5Y/HaYsRNs7CDqXJebYOp6sv05rXofoWvDzn1VNIwZoq44oApsChN8nV5/ggXou8Ox3WBQzzVK9EMYPvHbnD49wW4TYYO89IWdXCVL/Upga2+qBr+MluuJahwNUlLDDjgkKfsBEhSi/Jqc2dn7AAAA==", "lqips": ["data:image/webp;base64,UklGRsIAAABXRUJQVlA4ILYAAACwBQCdASoYABgAPu1qpU4ppqMiMBgMATAdiWYAnSD/AWOGBn1F8/Il8tdR2CRk8Gt3HQ+w/agA/lKMKPyhEmtU0jFDA58T5Y/HaYsRNs7CDqXJebYOp6sv05rXofoWvDzn1VNIwZoq44oApsChN8nV5/ggXou8Ox3WBQzzVK9EMYPvHbnD49wW4TYYO89IWdXCVL/Upga2+qBr+MluuJahwNUlLDDjgkKfsBEhSi/Jqc2dn7AAAA=="], "xy": [91.9, 229.5]}, {"id": "mistery973", "n": 4, "title": "Untitled (Thompson Lane)", "artist": "Mistery973", "year": 2023, "festival": "The Big Picture Fest 2023", "address": "Thompson Lane, Nepean Hwy end", "blurb": "Old-school graffiti: dripping red wildstyle letters, two cartoon b-boys holding spray cans, and a haloed spray can with wings.", "narration": "Stop four. Welcome to Thompson Lane, one of the densest stretches of street art in Frankston. This first wall, at the Nepean Highway end, is by graffiti writer Mistery973, painted for The Big Picture Fest in 2023. Where many festival murals are portraits or landscapes, this one celebrates graffiti itself. Across the wall runs a burst of red lettering in the wildstyle tradition: interlocking, angular letters with sharp arrows and paint drips, so stylised that they're hard to read unless you know how. Look closely and you'll find the artist's tag tucked into the design. In front, two cartoon characters in oversized blue caps and bucket hats stand with spray cans in hand, the classic b-boy figures of hip-hop culture. And floating above them, a spray can with angel wings and a halo, a playful salute to the tool of the trade. Keep walking up the lane. The walls on both sides are painted, so take your time.", "duration": 62.6, "images": ["mistery973-0", "mistery973-1"], "lqip": "data:image/webp;base64,UklGRoQAAABXRUJQVlA4IHgAAAAwBQCdASoYABIAPu1sq08ppiOiMBgIATAdiWIAxNgLYQOHffHpT8SA1II7snckzCdDcAD+6uxl84NEW3eJbi83MfqjaEPh4Y1Gns08luB2S6TFxR/r1g9EkBjFQH4Q1qPDsBsUv5aiFYoQltxtS5TMQ7SdDJD2oAA=", "lqips": ["data:image/webp;base64,UklGRoQAAABXRUJQVlA4IHgAAAAwBQCdASoYABIAPu1sq08ppiOiMBgIATAdiWIAxNgLYQOHffHpT8SA1II7snckzCdDcAD+6uxl84NEW3eJbi83MfqjaEPh4Y1Gns08luB2S6TFxR/r1g9EkBjFQH4Q1qPDsBsUv5aiFYoQltxtS5TMQ7SdDJD2oAA=", "data:image/webp;base64,UklGRowAAABXRUJQVlA4IIAAAAAwBACdASoYABIAPu1opU2ppqMiMBgMATAdiWYAAC0Gd2ntERJBvSASaIAA/rI6mazwLyfBjRrW11WjOK4W/h3fuNCFPfjNn7mbC+PkIVciPChCHjzNSEiKdX49h0D9ELq0f2mHXJm1Nvw1+zfZ7yF0+A1tq6TwRk5P0EAfJgAAAA=="], "xy": [92.6, 182.8]}, {"id": "get-along-gang", "n": 5, "title": "Get Along Gang", "artist": "Ghostpatrol (David Booth) with Year 8 students of Monterey Secondary College", "year": 2021, "festival": "The Big Picture Fest", "address": "Thompson Lane (rear of 461 Nepean Hwy)", "blurb": "A row of bright, bold characters, each one designed by a Year 8 student as a portrait and a time capsule of who they were that year.", "narration": "Stop five. Get Along Gang, a collaboration between Melbourne artist David Booth, better known as Ghostpatrol, and a group of Year 8 students from Monterey Secondary College. Against a deep blue-violet background, a parade of characters lines up shoulder to shoulder: mushrooms, a sailing ship, a yin-yang symbol, a blue mask, a weary-looking yellow dog, a tree of red petals and fat, bubbly letters. Each character was created by one student. In the artist's words, the mural serves as a portrait and a time capsule, with each bright colourful character representing a student individually, sharing their personality, thoughts, feelings and interests at this time in their life. Ghostpatrol is known for his gentle, imaginative illustration, and you can see his clean outlines holding the whole crowd together, while every idea stays the students' own. Nearby in this lane you'll also find Maxine Gigliotti's Blue Banded Bees, and a mural by Smug, the artist who led the very first festival in 2018.", "duration": 66.9, "images": ["get-along-gang-0", "get-along-gang-1", "get-along-gang-2"], "lqip": "data:image/webp;base64,UklGRpYAAABXRUJQVlA4IIoAAADwBACdASoYABIAPu1qr1CppaQiqAqpMB2JZACsABC9BTcCNfHoujrwDr3qB3OEO7AA/rWaqN3iJ+ESoC35HR/DG0zNekSTsv6a1CaYgl39L8zSx8n3SidUKxpTKpfs9n+ZZyNCwSGyy21J/GimoLFRIqj6qN9jvtuvI+iIaKuhywDo5BWAWdHQGAA=", "lqips": ["data:image/webp;base64,UklGRpYAAABXRUJQVlA4IIoAAADwBACdASoYABIAPu1qr1CppaQiqAqpMB2JZACsABC9BTcCNfHoujrwDr3qB3OEO7AA/rWaqN3iJ+ESoC35HR/DG0zNekSTsv6a1CaYgl39L8zSx8n3SidUKxpTKpfs9n+ZZyNCwSGyy21J/GimoLFRIqj6qN9jvtuvI+iIaKuhywDo5BWAWdHQGAA=", "data:image/webp;base64,UklGRswAAABXRUJQVlA4IMAAAADwBQCdASoYACAAPu1oqk4ppiQiMAgBMB2JbACdMt1uydXmGYB2tHvvh0o0P66nzh0ptIgi3aVMAgD+VGfpJTVS3aNPSXnwWBqGBN1JvQsUCzhbYTFCo4AHL4UsMhSFDvozhYRiDylpthcbygsiYsWKeqZOHREbmpEPuqvh+9ZnPsHqOZZW/rR8+/zqjexdmETkRhlbOZyCy0us/CBX8NC4w1twIkTWge1FSRSHMPI8BJmUfiO5R5vk3fNwZm54AAA=", "data:image/webp;base64,UklGRtYAAABXRUJQVlA4IMoAAADQBQCdASoYACAAPu1erE2ppSSiMBgMATAdiWwAnSDm5mAEZTtca0/Rm/0ilnjFdFX0NRSEIQAAAP3Y80L8rSDlF5CyZrLN7HvLhkPevGgXVMiTLBjXg68rTawv4SLu/ai3BBYQbGCURsEPR3rL8lyF+rp7jKFgrnejj0RRbKKNU3Fkqjybplgn8TTPrQthWRBYNsmXki0FLDK5uwWP8x4GB4ImhfIQN482WuS/AqokatHM8c2VgKOElon0yS64lCWNzLnR3zQi4AAA"], "xy": [112.8, 180.4]}, {"id": "bin-chicken", "n": 6, "title": "Moonlighting", "artist": "Melanie Caple with Frankston High School students", "year": 2021, "festival": "The Big Picture Fest 2021", "address": "Thompson Lane (rear of 9A Thompson St)", "blurb": "The humble 'bin chicken' gets the hero treatment: an Australian white ibis strides past a golden sun, while a pelican glides over the bay.", "narration": "Stop six. Here, one of Australia's most loved and loathed birds finally gets its moment. This long wall was painted by artist Melanie Caple together with a team of Frankston High School students and their teacher, for The Big Picture Fest in 2021. Striding across the centre is an Australian white ibis, affectionately known as the bin chicken, with its black head, long curved beak and fluffy white body, set against a huge golden sun. Further along, a pelican glides on outstretched wings above bands of turquoise water, a nod to Port Phillip Bay just a few streets away. The style is flat, graphic and playful, with hot pink stripes, pastel triangles and navy waves, and spiky coastal plants framing the birds. The project has been described simply as pastels, play and native sea life. It's a reminder that the wildlife we walk past every day, even the bird raiding the rubbish bin, deserves a second look. From here, walk to the northern side of Thompson Street.", "duration": 65.0, "images": ["bin-chicken-0", "bin-chicken-2", "bin-chicken-1"], "lqip": "data:image/webp;base64,UklGRoAAAABXRUJQVlA4IHQAAABwBQCdASoYABIAPu1gpk2ppaMiMAgBMB2JZACuHCHvwN/zHnE3IZA4d/A7TFPrm6VR5/kAAP60jWNBD8ul7RjiWffTut5pQUK6eJjGEQSjDkZg87+hDFFBO5ql6N/Ue5x0HCePAUWnVju/dmpV1Pi0EO7wAA==", "lqips": ["data:image/webp;base64,UklGRoAAAABXRUJQVlA4IHQAAABwBQCdASoYABIAPu1gpk2ppaMiMAgBMB2JZACuHCHvwN/zHnE3IZA4d/A7TFPrm6VR5/kAAP60jWNBD8ul7RjiWffTut5pQUK6eJjGEQSjDkZg87+hDFFBO5ql6N/Ue5x0HCePAUWnVju/dmpV1Pi0EO7wAA==", "data:image/webp;base64,UklGRpQAAABXRUJQVlA4IIgAAACQBACdASoYABIAPu1mqk8ppaOiKA1RMB2JZgC06BEw0OPVVuaHEtPo3E30SgAA/ovNJyQzx9gUNygplnAaQTeX4h+ZCfkeUWWJn2PImnFXn5djIJbtCvPgilSh7ZbJ3NkBwgx3sNY2IKLv1WHzdvTee8KP178kNFWc2lYxmMRw0fPzu8CsgAAA", "data:image/webp;base64,UklGRowAAABXRUJQVlA4IIAAAABwBQCdASoYABIAPu1srFEppaQiqAqpMB2JZgC/YIGh+gOBxeALXO6NujYV4oLpXGHt2nggAP3Xsu+0ov+LoTZKBeETDnVEkaUkgGs44GMUB6xxrzwLm4Eqzpr3trdWOO0qYQXNpCmJF8r4jj/Z+xDvS8DG5/DG1FuLCDYAg4AAAA=="], "xy": [126.9, 184.7]}, {"id": "sad-eyed-lady", "n": 7, "title": "Sad Eyed Lady of the Lower Copperhead Mangle", "artist": "Hayden Dewar", "year": 2023, "festival": "The Big Picture Fest 2023", "address": "17 Thompson St", "blurb": "A surreal machine of gears and wheels, a coiling serpent, tiny riders and a serene blue face, in electric blues, pinks and violets.", "narration": "Stop seven. This one has the best title on the walk: Sad Eyed Lady of the Lower Copperhead Mangle, by Hayden Dewar, painted for The Big Picture Fest in 2023. The title may remind music lovers of Bob Dylan's song Sad Eyed Lady of the Lowlands, and like a Dylan lyric, the image is full of strange, dreamlike details that resist a single meaning. At its heart is an old-fashioned machine, all cogs, wheels and cranks, something like a mangle, the hand-cranked wringer once used to squeeze water out of laundry. Small figures ride and perch on it, one holding a long staff. A serpent, perhaps the copperhead of the title, coils through the lower left in a splash of blue. And on the right, a calm, pale blue face with closed eyes, the sad eyed lady herself perhaps, watches over the whole contraption. Electric blue, hot pink and violet tie everything together, and white blossoms frame the top corners. What story do you see in it? Next, head east along Thompson Street towards White Street Mall.", "duration": 66.4, "images": ["sad-eyed-lady-1", "sad-eyed-lady-0"], "lqip": "data:image/webp;base64,UklGRoAAAABXRUJQVlA4IHQAAADQBACdASoYABIAPu1qrE8ppiQiMBgIATAdiWMAAC5hXz7grIPfcUM7CW8tmQy8qAD+1eQW3ZwxdW4RiSxjPe8//jLdcWCGKcZ+63eNNN9uHeLFo/QJhu+LAeINImQ9S6jKIc0nUQMzzwhiEMBNikFFCUAAAA==", "lqips": ["data:image/webp;base64,UklGRoAAAABXRUJQVlA4IHQAAADQBACdASoYABIAPu1qrE8ppiQiMBgIATAdiWMAAC5hXz7grIPfcUM7CW8tmQy8qAD+1eQW3ZwxdW4RiSxjPe8//jLdcWCGKcZ+63eNNN9uHeLFo/QJhu+LAeINImQ9S6jKIc0nUQMzzwhiEMBNikFFCUAAAA==", "data:image/webp;base64,UklGRpAAAABXRUJQVlA4IIQAAACwBACdASoYABIAPu1mqk8ppaOiKA1RMB2JZQDImBDDovuUocsWga1sIC6rsHgAAP6YWDzlv0Hd/TofV40ZbILSysE6lp57taum+PF5v7ATj1nxw8KudX1bLCguoSkqOBE7hOx1DjxUAeO7m+At9QR52+Zq12sWj7Gmu5OmlvTLfWJ3QAA="], "xy": [118.7, 164.1]}, {"id": "hard-thirteen", "n": 8, "title": "Untitled (White Street Mall)", "artist": "Hard Thirteen", "year": 2023, "festival": "The Big Picture Fest 2023", "address": "End of White Street Mall, opposite the cinema", "blurb": "A cosmic neon dreamscape: two sleeping women, icy peaks, burning planets and a hovering UFO. The words 'HARD' and '13' are hidden inside.", "narration": "Stop eight. At the end of White Street Mall, facing the cinema, is a blast of neon by Indonesian artist Hard Thirteen, painted for The Big Picture Fest in 2023. Two women in profile, eyes closed, rest their heads against a cosmic landscape. Each wears a glowing jewel on her forehead, almost like a third eye, and the hair of one ripples like light seen through water. Around them, jagged mountains glow in acid green and hot pink, while snowy peaks run along the lower band of the wall. In the sky hang a blood-red planet, an exploding fiery sun and a flying saucer beaming down light. A pair of hands cradles a glowing green crystal. It feels like a dream, or a science fiction novel cover, painted with the precision of a spray can master. And here's a challenge: the artist has hidden the word HARD and the number 13 somewhere in the painting. Can you find them? When you're done, head south through the mall towards Wells Street.", "duration": 61.3, "images": ["hard-thirteen-1", "hard-thirteen-0", "hard-thirteen-2"], "lqip": "data:image/webp;base64,UklGRpwAAABXRUJQVlA4IJAAAABQBQCdASoYABgAPu1mqU4ppaOiMAgBMB2JQBYhoJBgVVhoOW++rI26TqBJmpGzD27rowAA/sX5G7xvuwOJHagaMpeUevWzSl1BH1rOVQjPnIm6waoQ/FnLdlAuqWbAEekGMs9LZTfLx3XVOcwV3X2CybNSE5EYWJTyQVd79gKlKTkH10Mvv5lfu7avBr2AAAA=", "lqips": ["data:image/webp;base64,UklGRpwAAABXRUJQVlA4IJAAAABQBQCdASoYABgAPu1mqU4ppaOiMAgBMB2JQBYhoJBgVVhoOW++rI26TqBJmpGzD27rowAA/sX5G7xvuwOJHagaMpeUevWzSl1BH1rOVQjPnIm6waoQ/FnLdlAuqWbAEekGMs9LZTfLx3XVOcwV3X2CybNSE5EYWJTyQVd79gKlKTkH10Mvv5lfu7avBr2AAAA=", "data:image/webp;base64,UklGRpoAAABXRUJQVlA4II4AAAAwBQCdASoYABgAPulgpE2pJaMiMAwBIB0JYgCdMoADTWxGkSBhSb4FDnJ3O+i/Awkm4ADc36AHMFX+CAk9jMj2NFPKzgygwlkpH3MvAjOMMnjhPDMilXcli6cJOQ24G6DgyQYBPc0HB1F2Tcc+cp3aYfmdURONq3Fos725kf7UFb0yKAg05rBED7B7XQAA", "data:image/webp;base64,UklGRoQAAABXRUJQVlA4IHgAAAAwBQCdASoYABIAPu1oqk4ppiOiMAgBMB2JZQC7MtpDTQc1VheSUBwUGl55ITVoOPVTAAD+xgWGiWZO/cKN4ERG2wcjERq4Pr478dlLN7qqQuOMmxcX0PA6P2+/oyX+I9XwpsAKYL9N37F4dcU2F7rrcxojVA2+AAA="], "xy": [159.7, 143.5]}, {"id": "janfa-rich", "n": 9, "title": "Untitled (Wells Street laneway)", "artist": "Olana Janfa and Abbey Rich", "year": 2023, "festival": "The Big Picture Fest 2023", "address": "Laneway beside 9 Wells St", "blurb": "Two artists, one long laneway: flat fields of tomato red, sunflower yellow and teal, figures carrying flowers, a white dove in flight.", "narration": "Stop nine. This narrow laneway off Wells Street is a collaboration between Ethiopian-Norwegian artist Olana Janfa and artist Abbey Rich, painted for The Big Picture Fest in 2023. It's hard to take in all at once, so walk its full length. The wall is built from big, flat fields of colour: sunflower yellow, tomato red, sky blue and teal. Across them move simple, stylised figures with long necks and calm faces. One, wrapped in a striped blue cloak, carries a bunch of flowers. A white dove flies overhead, trailing a looping line, and soft clusters of flowers float like clouds. Green shapes, like little dancing figures or leaves, tumble across the red, and wavy stripes ripple along the base like water. Janfa's figures often carry a sense of peace and connection, and Rich's playful shapes and colour bring an energy that keeps the eye moving. Together they turn a service lane into a celebration. Now make your way to Station Street, and the ramp up to the car park on the corner of Gallery Lane.", "duration": 66.8, "images": ["janfa-rich-1", "janfa-rich-0"], "lqip": "data:image/webp;base64,UklGRsIAAABXRUJQVlA4ILYAAAAwBgCdASoYABkAPu1wsFIppiSiqAgBMB2JbACsMuunYYDegXYAAiBTOtxT/WUR1LJfAApz764moVJ4AP6xkwQkuZpjgubGBN+4j++MNT51+9HDqYCNQv95L1xKFSSDJGjbaPwqisW1AH2cLtjZ93wLmlmXs+93WdNRart+nHIIEZpN/wXOJ6P+Rsn/5Ynu2O6ub6JJkrVeJ691L7RhZY8+kX4Y0Z2dMvLosS2t0IiuOnHUyAAAAA==", "lqips": ["data:image/webp;base64,UklGRsIAAABXRUJQVlA4ILYAAAAwBgCdASoYABkAPu1wsFIppiSiqAgBMB2JbACsMuunYYDegXYAAiBTOtxT/WUR1LJfAApz764moVJ4AP6xkwQkuZpjgubGBN+4j++MNT51+9HDqYCNQv95L1xKFSSDJGjbaPwqisW1AH2cLtjZ93wLmlmXs+93WdNRart+nHIIEZpN/wXOJ6P+Rsn/5Ynu2O6ub6JJkrVeJ691L7RhZY8+kX4Y0Z2dMvLosS2t0IiuOnHUyAAAAA==", "data:image/webp;base64,UklGRp4AAABXRUJQVlA4IJIAAABQBQCdASoYABcAPu1srFCppaQiqAqpMB2JbACdMxyCmBDpPPaCsH8NYTpKXrocp6a3UEAA/sPtyORfVrr8YlCk+z8NlxIbcB4yV7QbW6CSbZXW4F+eBp1hswVCANosduXy0XkczkasQIll201nf7wkDH57zn12Q8Aia0JDbxvMlYjgzUFUQL5rYEvbeJJZPMAAAA=="], "xy": [209.8, 183.2]}, {"id": "adnate", "n": 10, "title": "Generational Knowledge", "artist": "Matt Adnate, with assistance from @akweke_stories and @saladbowlart", "year": 2022, "festival": "The Big Picture Fest 2022", "address": "Car park ramp, 7A Station St (corner of Gallery Lane)", "blurb": "An Elder and a child, side by side: Adnate's monumental portraits celebrate the passing of knowledge between generations.", "narration": "Stop ten. Walk a little way up the car park ramp to take in this mural by Matt Adnate, one of Australia's most celebrated street artists, painted for The Big Picture Fest in 2022. Adnate is known around the world for his monumental, photo-realistic portraits of Aboriginal and Torres Strait Islander people. Here we see two faces. On the left, an older woman in glasses, her gaze steady and thoughtful. On the right, a young child with a broad smile, a headdress of white feathers, and white ochre markings across the face. Around them swirl concentric circles in pink and magenta, and lines of white and orange dots, drawing on Aboriginal visual language. Visit Frankston lists the work as Generational Knowledge, and describes it as showing the importance of the Aboriginal matriarchal society sharing knowledge with younger generations. The mural was supported by the First Peoples' Health and Wellbeing clinic, Wilson Parking and Frankston City Council. Notice how the wall slopes with the ramp, so the portraits seem to rise as you climb. Keep climbing to the rooftop for our next stop.", "duration": 71.8, "images": ["adnate-0"], "lqip": "data:image/webp;base64,UklGRoYAAABXRUJQVlA4IHoAAACwBACdASoYABIAPu1qqU8ppiOiMBgIATAdiWQAs4AQ2ElZ6RMgRttcRdQrySgAAP6wnoqm8FbqFnZm8EZ1N6C0lSUcB62aBbcYezkPeyoolZigueC7F0o/ct7t9sbb8oP6kKV4ZG2K5HYFnyryG6NQTEnoHRHWRdiAAA==", "lqips": ["data:image/webp;base64,UklGRoYAAABXRUJQVlA4IHoAAACwBACdASoYABIAPu1qqU8ppiOiMBgIATAdiWQAs4AQ2ElZ6RMgRttcRdQrySgAAP6wnoqm8FbqFnZm8EZ1N6C0lSUcB62aBbcYezkPeyoolZigueC7F0o/ct7t9sbb8oP6kKV4ZG2K5HYFnyryG6NQTEnoHRHWRdiAAA=="], "xy": [227.7, 142.7]}, {"id": "water-tower", "n": 11, "title": "Untitled (Rooftop water tower)", "artist": "Benjamin Knock", "year": 2022, "festival": "The Big Picture Fest 2022", "address": "Rooftop car park, 7 Station St (stairwell to Stiebel Place)", "blurb": "An old water tower wrapped in white lilies, shards of chrome and floating bubbles, and an augmented-reality layer that bursts out of the wall.", "narration": "Stop eleven. Up on the rooftop car park, an old water tower has been transformed by artist Benjamin Knock, for The Big Picture Fest in 2022. Knock wrapped the cylinder in a dark charcoal skin, then layered it with white lilies, glinting shards of chrome and glass, floating blue bubbles and a bold red ring. The effect is half botanical, half science fiction, as if the tower is being cracked open from the inside. This wall was also designed to work with augmented reality. Through the festival's Big Picture Series app, the shards and spheres appear to explode out of the tower and hang in the air above the car park. The work doesn't stop here, either: it continues down the stairwell to Stiebel Place. While you're on the roof, look around. The long walls up here were painted for the same festival, including a desert-like scene by 23rd Key and a mural of sports equipment and abstract patterns by Baxter. When you're ready, head back down and walk north to Ross Smith Lane, off Young Street.", "duration": 63.7, "images": ["water-tower-1", "water-tower-2", "water-tower-0"], "lqip": "data:image/webp;base64,UklGRrAAAABXRUJQVlA4IKQAAAAwBQCdASoYACAAPu1orE8ppiQiKA1RMB2JZgC06BEOtLeAZcj5bQ+PbCouodWF5l9BgAD+jDTfwttPCwAkaDiiYxeJDLu+axoa7R5TjJn2MVdaXtX5uuGjBZpZVZkvStYLnDW4vvLWJQwhMBPlwJ99VVXCkdOKW1VjPXg+SbnNSUyVttN5SCFA5qBj+84QQNUBllm5EVmXVDdzKBPEkPGQj8gAAA==", "lqips": ["data:image/webp;base64,UklGRrAAAABXRUJQVlA4IKQAAAAwBQCdASoYACAAPu1orE8ppiQiKA1RMB2JZgC06BEOtLeAZcj5bQ+PbCouodWF5l9BgAD+jDTfwttPCwAkaDiiYxeJDLu+axoa7R5TjJn2MVdaXtX5uuGjBZpZVZkvStYLnDW4vvLWJQwhMBPlwJ99VVXCkdOKW1VjPXg+SbnNSUyVttN5SCFA5qBj+84QQNUBllm5EVmXVDdzKBPEkPGQj8gAAA==", "data:image/webp;base64,UklGRpgAAABXRUJQVlA4IIwAAADQBACdASoYACAAPu1srE8ppiQiMBgIATAdiUAVgAHm+hPrRPUotzQwABnAtoChAAD+tR4904qYhr4YxEtRko63pxb4BMO84Xc2aiiCI1JKY/WCsnZGHOlyKiCgAPRphhS4WUz8pKMechPKtqh9rueNUkw/AqWPF6tf+jvWY6cwMoqnBzrUoH6QaEgAAA==", "data:image/webp;base64,UklGRrQAAABXRUJQVlA4IKgAAAAQBwCdASoYADQAPu1mqU2ppaQiMBgMATAdiWUAyNRX72oKNW0dNEyWvgToX+sCwYRW2IWa9aUF6QC0ZPGUIm6VYAD+5w7ibO3UXds07nZ3mlRHLRSAR4xDNQOGeECijBpIzM70V7LMk4VyXZk59FCL0wLnp+o1TC5BpbVQn6fHSnklibldndA//3vjdwlsTfSUuPd9HWD/hhFuPuGqJ6tF0ktIQlAAAAA="], "xy": [220.7, 149.2]}, {"id": "dreaming-beyond-duality", "n": 12, "title": "Dreaming Beyond Duality", "artist": "Pete CTO", "year": 2021, "festival": "The Big Picture Fest 2021", "address": "Ross Smith Lane", "blurb": "A realist portrait of a man the artist met on Frankston beach, set in a black-and-white op-art tunnel that spills onto the ground.", "narration": "Stop twelve. Dreaming Beyond Duality, by Pete CTO, painted for The Big Picture Fest in 2021. The face at the centre belongs to a man the artist met on Frankston beach, rendered in warm, detailed realism, every line and highlight of the skin carefully built up with spray paint. Around him, the wall explodes into a black-and-white optical illusion: stripes and triangles that bend around the corner onto the adjoining wall and down onto the ground, pulling you into a kind of tunnel. Stand in different spots and watch the geometry shift. The contrast is deliberate. In the artist's words, the work is a speculative exploration into the possible architecture of reality, the inherent dualistic tendency. Cause and effect. Night and day, life and death. Black and white, flat and deep, human warmth and cold geometry, all held together on one wall. Just a few steps further along this lane, look up at the wall facing you for our next mural.", "duration": 64.1, "images": ["dreaming-beyond-duality-0", "dreaming-beyond-duality-1"], "lqip": "data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAAAwBACdASoYAA4APu1oqk6ppiQiMAgBMB2JYgCsABwq0bX7Dk8zder5VAAA/I9uv7bSTUSQcUcvcjydbtw4O2lL9RCzg8nYgtosZw6JMCQ/6X9DxWhQMXr+iLtJJDTeBgkgAA==", "lqips": ["data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAAAwBACdASoYAA4APu1oqk6ppiQiMAgBMB2JYgCsABwq0bX7Dk8zder5VAAA/I9uv7bSTUSQcUcvcjydbtw4O2lL9RCzg8nYgtosZw6JMCQ/6X9DxWhQMXr+iLtJJDTeBgkgAA==", "data:image/webp;base64,UklGRsQAAABXRUJQVlA4ILgAAADQBQCdASoYACAAPu1oqk6ppiQiMAgBMB2JYgCxHtCER8KZESNPqXalFvsu44P66IbvgDxzApYAAPvfnTIA9/hdVW8e3t/nFaU+EC0/yrWMn+7uI5K5T7fAAnrYtbH7jDxzgQ1V0xlfVXhjja1HFYow9p4h2+SitRM/xztLsZiq7u4NgeVnM7MgzWQo0tarHtNe/1Shr6cY1v53kxmK4MOIixsDlM5uF8wVs/B3Vb0BU8Q2TwgXgAAA"], "xy": [252.2, 77.7]}, {"id": "aghi", "n": 13, "title": "Aghi", "artist": "Vesod", "year": 2020, "festival": "The Big Picture Fest 2020", "address": "12 Young St, viewed from Ross Smith Lane", "blurb": "Italian artist Vesod's crouching figure is sliced into glassy, shifting planes. 'Aghi' means 'needles' in Italian.", "narration": "Stop thirteen. Aghi, by Italian artist Vesod, painted for The Big Picture Fest in 2020. Aghi is the Italian word for needles. The wall shows a crouching human figure, painted in cool silvers, greys and violets, as if lit by moonlight or a cold screen. But the figure is broken up by sharp diagonal planes, like panes of glass or shards of a mirror, so that parts of the body seem to slip in and out of view. Look for the long, fine shapes cutting across the composition, and a needle-like form with its eye curling in the lower left corner. Vesod's work often plays with fragmentation and layered perspective, and here the effect is quietly unsettling: a person caught between surfaces, partly hidden, partly revealed. It's one of the older works on the walk, painted for the third festival, and it has held its power on this tough, sun-blasted wall. From here, head west to Beach Street, near the Bayside Shopping Centre.", "duration": 62.1, "images": ["aghi-0"], "lqip": "data:image/webp;base64,UklGRo4AAABXRUJQVlA4IIIAAADQBACdASoYABQAPu1mq08ppaOiKA1RMB2JQBdgAiQD+B2If+sc9VDpoJWrF7RPgADeVC0hGZarIlkDuS1ok52sZzYzXdYjAabmMs2gm7DvB42wvrsDgPyPlm6fUVpEV4LtknI3s3sKZiPrxTKnQB/Jop4SfZ4gvJ8PetgpG/ZUo2gA", "lqips": ["data:image/webp;base64,UklGRo4AAABXRUJQVlA4IIIAAADQBACdASoYABQAPu1mq08ppaOiKA1RMB2JQBdgAiQD+B2If+sc9VDpoJWrF7RPgADeVC0hGZarIlkDuS1ok52sZzYzXdYjAabmMs2gm7DvB42wvrsDgPyPlm6fUVpEV4LtknI3s3sKZiPrxTKnQB/Jop4SfZ4gvJ8PetgpG/ZUo2gA"], "xy": [264.5, 77.5]}, {"id": "flourishing", "n": 14, "title": "Flourishing", "artist": "María Peña", "year": 2023, "festival": "The Big Picture Fest 2023", "address": "28A Beach St, former Myer wall outside Bayside", "blurb": "Inspired by Agnès Varda: 'If we opened people up, we'd find landscapes.' A portrait bursts into a blooming river of red and gold flora.", "narration": "Stop fourteen. Flourishing, by Colombian visual artist María Peña, who is based in Melbourne. It was painted for The Big Picture Fest in 2023 on the wall of the former Myer store, under the awning here on Beach Street. Peña took her inspiration from the French filmmaker Agnès Varda, who once said: if we opened people up, we'd find landscapes. And that's exactly what you see. A young person in round glasses looks calmly out at us from a soft lavender wall. Their face is subtly fractured, like a mosaic. Then, from their head, a whole landscape bursts free: a river of red, coral, orange and golden-yellow flowers and leaves, curling and streaming out across the wall in both directions. It's an image about inner life, about the gardens, memories and feelings each of us carries inside. Our final stop is just around the corner, on the loading dock where Beach Street meets Evelyn Street. Look up. You can't miss it.", "duration": 61.8, "images": ["flourishing-0"], "lqip": "data:image/webp;base64,UklGRnwAAABXRUJQVlA4IHAAAACwBACdASoYABIAPu1qsFCppiSiqAqpMB2JYgCsM2QBqIDAbflrYIooYptKfrAAAPjcPdBSnojNw590Uxo4UapabUDdUWesKnHEFV7rj5fqAoDamvvI5UeQq0WA0+LmKU5XUHsFAj4DRbjJxfLJbwgA", "lqips": ["data:image/webp;base64,UklGRnwAAABXRUJQVlA4IHAAAACwBACdASoYABIAPu1qsFCppiSiqAqpMB2JYgCsM2QBqIDAbflrYIooYptKfrAAAPjcPdBSnojNw590Uxo4UapabUDdUWesKnHEFV7rj5fqAoDamvvI5UeQq0WA0+LmKU5XUHsFAj4DRbjJxfLJbwgA"], "xy": [222.8, 46.4]}, {"id": "sofles", "n": 15, "title": "Untitled (Bayside loading dock)", "artist": "Sofles", "year": 2023, "festival": "The Big Picture Fest 2023", "address": "Bayside Shopping Centre loading dock, corner Beach & Evelyn St", "blurb": "A towering wall of turquoise and cobalt: a serene face, roses and rippling water, fractured like stained glass, by one of Australia's best-known graffiti writers.", "narration": "Stop fifteen, our final mural. High above the Bayside loading dock is this huge work by Sofles, one of Australia's best-known graffiti writers, painted for The Big Picture Fest in 2023. Sofles made his name with explosive, technically dazzling lettering, and you can feel that graffiti energy here, even though this is a figurative piece. The whole wall is painted in a cool palette of turquoise, teal and cobalt blue. A woman's face, eyes closed and serene, emerges in profile, surrounded by roses, flowing hair and rippling water. Everything is broken into angular, faceted shapes, like stained glass or light refracted through the sea. Standing here, a few hundred metres from Frankston's beach, it feels like the whole wall is underwater. It's a fitting place to end: a work that started from the spray can and the street, now one of the biggest canvases in the city.", "duration": 57.6, "images": ["sofles-0"], "lqip": "data:image/webp;base64,UklGRp4AAABXRUJQVlA4IJIAAADwBACdASoYACAAPu1mq1AppSOisBgIATAdiWwAnQA0b+5xZFnICzm6o/rxYGr44wAA/vHK38wB+o7EZ94f67VgLgoghC7FeCiiRIinP0JYGPPxyXyeFfnrErVjzc6SYiNokuujmYCkGoefWRLRHVyRbgQ1JqL4cJRipbf3mXMDN2Ugd/ROKYzYCcwqXBP3vzWAAA==", "lqips": ["data:image/webp;base64,UklGRp4AAABXRUJQVlA4IJIAAADwBACdASoYACAAPu1mq1AppSOisBgIATAdiWwAnQA0b+5xZFnICzm6o/rxYGr44wAA/vHK38wB+o7EZ94f67VgLgoghC7FeCiiRIinP0JYGPPxyXyeFfnrErVjzc6SYiNokuujmYCkGoefWRLRHVyRbgQ1JqL4cJRipbf3mXMDN2Ugd/ROKYzYCcwqXBP3vzWAAA=="], "xy": [196.7, 23.2]}], "legs": [[[188.0, 270.0], [191.3, 263.9], [187.6, 261.9], [186.8, 263.5]], [[186.8, 263.5], [187.6, 261.9], [181.6, 258.1], [179.6, 255.4], [169.2, 251.3], [166.5, 255.4], [157.0, 250.3], [159.6, 245.5], [123.5, 226.2], [113.4, 243.6], [115.2, 246.2]], [[115.2, 246.2], [113.4, 243.6], [123.5, 226.2], [100.5, 213.5], [91.9, 229.5]], [[91.9, 229.5], [100.5, 213.5], [85.8, 205.3], [91.1, 182.9], [92.6, 182.8]], [[92.6, 182.8], [107.5, 188.9], [110.4, 180.4], [112.5, 181.2], [112.8, 180.4]], [[112.8, 180.4], [112.5, 181.2], [126.4, 185.9], [126.9, 184.7]], [[126.9, 184.7], [126.4, 185.9], [110.4, 180.4], [116.2, 163.2], [118.7, 164.1]], [[118.7, 164.1], [116.2, 163.2], [121.6, 147.2], [133.7, 151.5], [135.0, 147.9], [155.9, 155.3], [159.7, 143.5]], [[159.7, 143.5], [155.9, 155.3], [176.0, 162.2], [174.7, 166.9], [191.6, 173.0], [191.1, 173.9], [210.0, 180.2], [209.1, 182.9], [209.8, 183.2]], [[209.8, 183.2], [209.1, 182.9], [210.9, 177.7], [220.1, 180.8], [233.9, 140.1], [231.1, 139.1], [230.5, 140.7], [228.6, 140.1], [227.7, 142.7]], [[227.7, 142.7], [228.6, 140.1], [230.5, 140.7], [231.1, 139.1], [233.9, 140.1], [227.3, 159.7], [218.1, 156.5], [220.7, 149.2]], [[220.7, 149.2], [218.1, 156.5], [227.3, 159.7], [233.9, 140.1], [231.1, 139.1], [231.6, 137.5], [226.0, 135.6], [227.3, 131.8], [225.1, 131.1], [237.2, 95.5], [239.5, 94.4], [245.7, 75.6], [252.2, 77.7]], [[252.2, 77.7], [261.9, 81.2], [263.3, 77.1], [264.5, 77.5]], [[264.5, 77.5], [263.3, 77.1], [268.2, 62.9], [222.5, 47.2], [222.8, 46.4]], [[222.8, 46.4], [222.5, 47.2], [218.9, 46.0], [220.9, 39.6], [191.3, 28.9], [193.1, 22.0], [196.7, 23.2]]], "start": [188.0, 270.0], "base": "../public/", "imgDir": "img/murals/", "audioDir": "audio/"}</script>
+<script>
+{
+  const T = JSON.parse(document.getElementById('tour').textContent);
+  const S = T.stops;
+  const $ = (id) => document.getElementById(id);
+  const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const p2 = (n) => String(n).padStart(2, '0');
+  const dur = (s) => `${Math.floor(s / 60)}:${p2(Math.round(s % 60))}`;
+  const img = (name) => `${T.base}${T.imgDir}${name}-640.webp`;
+  const place = (a) => a.split(',')[0].replace(/\bStreet\b/g, 'St').replace(/\bLane\b/g, 'Ln').toUpperCase();
+  const firstName = (a) => a.split(/,| with | assisted/)[0];
+  const ICON = {
+    play: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>',
+    pause: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>'
+  };
+
+  const heard = new Set();
+  let playing = null, mode = 'idle', leg = 0, focusId = 'the-messenger';
+  /* The app plays recorded narration. This page reads each transcript with the browser's
+     own voice where it can, and falls back to a short timed pause where it can't. */
+  const recorded = () => {
+    const el = new Audio();
+    el.preload = 'none';
+    return Object.assign(el, {
+      load(stop) { el.pause(); el.src = `${T.base}${T.audioDir}${stop.id}.mp3`; },
+      stop() { el.pause(); el.removeAttribute('src'); HTMLMediaElement.prototype.load.call(el); }
+    });
+  };
+  const audio = T.audioDir ? recorded() : (() => {
+    const synth = window.speechSynthesis;
+    // Prefer an Australian voice when the device has one (e.g. Karen on Apple devices).
+    const aussie = () => { const vs = synth ? synth.getVoices() : []; return vs.find((v) => /^en[-_]AU$/i.test(v.lang) && v.localService) || vs.find((v) => /^en[-_]AU$/i.test(v.lang)) || null; };
+    if (synth) synth.getVoices();
+    const L = { play: [], pause: [], ended: [], timeupdate: [] };
+    const fire = (k) => L[k].forEach((f) => f());
+    let text = '', paused = true, t0 = 0, spent = 0, timer = null, tick = null;
+    const est = () => Math.max(4, text.split(/\s+/).length / 2.6);
+    const stopTimers = () => { clearTimeout(timer); clearInterval(tick); };
+    const done = () => { stopTimers(); paused = true; spent = 0; fire('ended'); };
+    const a = {
+      duration: 0, currentTime: 0,
+      get paused() { return paused; },
+      addEventListener: (k, f) => L[k].push(f),
+      load(stop) { this.pause(); if (synth) synth.cancel(); text = stop.narration; spent = 0; this.currentTime = 0; this.duration = est(); this.fresh = true; },
+      play() {
+        if (!text) return Promise.resolve();
+        paused = false; t0 = performance.now();
+        if (synth && window.SpeechSynthesisUtterance) {
+          if (this.fresh) {
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = 'en-AU'; u.rate = 1;
+            const v = aussie(); if (v) u.voice = v;
+            u.onend = () => { if (!paused) done(); };
+            u.onerror = () => { if (!paused) { stopTimers(); timer = setTimeout(done, 5000); } };
+            synth.speak(u); this.fresh = false;
+          } else synth.resume();
+        } else { timer = setTimeout(done, Math.min(8, this.duration - spent) * 1000); }
+        tick = setInterval(() => { this.currentTime = Math.min(this.duration, spent + (performance.now() - t0) / 1000); fire('timeupdate'); }, 250);
+        fire('play'); return Promise.resolve();
+      },
+      pause() {
+        if (paused) return; paused = true; spent += (performance.now() - t0) / 1000; stopTimers();
+        if (synth) synth.pause(); fire('pause');
+      },
+      stop() { paused = true; stopTimers(); if (synth) synth.cancel(); text = ''; }
+    };
+    return a;
+  })();
+
+  /* ---- screens ---- */
+  const views = [...document.querySelectorAll('.v')];
+  const shots = [...document.querySelectorAll('.tabs button')];
+  const tabs = [...document.querySelectorAll('.tab')];
+  const go = (name) => {
+    views.forEach((v) => v.classList.toggle('on', v.dataset.v === name));
+    shots.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.shot === name)));
+    const t = name === 'stop' ? 'murals' : name;
+    tabs.forEach((b) => { if (b.dataset.tab === t) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    $('scroll').scrollTop = 0;
+  };
+  const toast = (msg) => { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 3200); };
+
+  /* ---- murals grid ---- */
+  const renderStocks = () => {
+    $('stocks').innerHTML = S.map((s) => `
+      <button class="stock${heard.has(s.id) ? ' heard' : ''}" data-open="${esc(s.id)}" aria-label="Stop ${s.n}: ${esc(s.title)} by ${esc(s.artist)}">
+        <header><span>No.&nbsp;${p2(s.n)}</span><span>${s.year}</span></header>
+        <span class="media" style="display:block"><img src="${img(s.images[0])}" alt="" loading="lazy" style="background-image:url('${s.lqip}')"></span>
+        <span class="b" style="display:block"><span class="h3" style="display:block">${esc(s.title)}</span><span class="sa">${esc(firstName(s.artist))}</span><span class="edge">${esc(place(s.address))} ▸ ${dur(s.duration)}</span></span>
+      </button>`).join('');
+  };
+
+  /* ---- mural detail ---- */
+  const renderStop = (id) => {
+    const s = S.find((x) => x.id === id) || S[1];
+    focusId = s.id;
+    const on = playing === s.id && !audio.paused;
+    $('stopView').innerHTML = `
+      <div class="band"><button class="lbl" data-tabgo="murals" style="background:none;border:0;color:var(--paper);min-height:32px;padding:0">◂ All murals</button><span class="edge">STOP ${p2(s.n)} / ${p2(S.length)}</span></div>
+      <div class="gal" tabindex="0" aria-label="Photos of ${esc(s.title)}">${s.images.map((m, i) => `<img src="${img(m)}" alt="${i ? esc(s.title) + ', view ' + (i + 1) : esc(s.title) + ' by ' + esc(s.artist)}" style="background-image:url('${s.lqips[i]}')">`).join('')}</div>
+      <div class="cap" style="padding:6px 18px 0"><span class="edge">${s.images.length > 1 ? s.images.length + ' FRAMES ◂ SWIPE ▸' : '1 FRAME'}</span><span class="edge">PHOTO · WORLD STREET ART HUNTER</span></div>
+      <div class="pad">
+        <p class="lbl">${esc(s.festival)}</p>
+        <p class="h1">${esc(s.title)}</p>
+        <p class="lede">${esc(s.artist)}</p>
+        <div class="cta"><button class="btn" data-play="${esc(s.id)}" aria-pressed="${on}">${on ? ICON.pause : ICON.play}<span><small>Story · ${dur(s.duration)}</small>${on ? 'Pause' : 'Play'}</span></button></div>
+        <div class="box" style="margin-top:16px"><div class="band"><span class="lbl">In brief</span><span class="edge">No. ${p2(s.n)}</span></div><p style="margin:0;padding:12px;font-size:17px">${esc(s.blurb)}</p></div>
+        <details open><summary>Transcript</summary><p class="transcript">${esc(s.narration)}</p></details>
+        <p class="edge" style="margin-top:14px">${esc(s.address.toUpperCase())}, FRANKSTON</p>
+      </div>`;
+  };
+
+  /* ---- map ---- */
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const map = $('map');
+  const line = T.legs.flat().map(([x, y]) => `${x},${y}`).join(' ');
+  map.innerHTML = `<rect width="354" height="300" fill="#fff"/><polyline points="${line}" fill="none" stroke="#0f0f0f" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round"/>
+    <rect x="${T.start[0] - 7}" y="${T.start[1] - 7}" width="14" height="14" fill="#0f0f0f"/>
+    ${S.map((s) => `<g data-pin="${esc(s.id)}"><rect x="${s.xy[0] - 9}" y="${s.xy[1] - 9}" width="18" height="18" fill="#f6f4ef" stroke="#0f0f0f" stroke-width="1.5"/><text x="${s.xy[0]}" y="${s.xy[1] + 4}" text-anchor="middle" font-family="Fjalla One, sans-serif" font-size="10" fill="#0f0f0f">${s.n}</text></g>`).join('')}
+    <circle id="walker" r="6" cx="${T.start[0]}" cy="${T.start[1]}" fill="#E5473F" stroke="#fff" stroke-width="2"/>
+    <text x="8" y="292" font-family="ui-monospace, monospace" font-size="8" fill="rgba(15,15,15,.55)">ROUTE © OPENSTREETMAP CONTRIBUTORS ▸ NOT TO SCALE</text>`;
+  const paintPins = () => S.forEach((s) => {
+    const g = map.querySelector(`[data-pin="${s.id}"]`);
+    const on = heard.has(s.id) || playing === s.id;
+    g.querySelector('rect').setAttribute('fill', on ? '#0f0f0f' : '#f6f4ef');
+    g.querySelector('text').setAttribute('fill', on ? '#f6f4ef' : '#0f0f0f');
+  });
+
+  /* ---- walk panel ---- */
+  const nextStop = () => S.find((s) => !heard.has(s.id));
+  const renderWalk = () => {
+    const status = mode === 'idle' ? ['Not started', 'START ▸ FRANKSTON LIBRARY FORECOURT'] : ['Demo walk', 'SIMULATED ● ON'];
+    $('status').innerHTML = `<span class="lbl">${status[0]}</span><span class="edge">${status[1]}</span>`;
+    const here = playing && S.find((s) => s.id === playing);
+    const n = here || nextStop();
+    $('next').innerHTML = n ? `<button class="box" data-open="${esc(n.id)}"><div class="band"><span class="lbl">${here ? 'You are here' : 'Next stop'} · No. ${p2(n.n)}</span><span class="edge">${here ? 'PLAYING ●' : mode === 'walk' ? 'WALKING ▸' : '—'}</span></div><div class="next"><img src="${img(n.images[0])}" alt=""><span><span class="h3" style="display:block">${esc(n.title)}</span><span class="muted">${esc(firstName(n.artist))}</span></span></div></button>`
+      : `<div class="box"><div class="band"><span class="lbl">Roll complete</span><span class="edge">15 / 15</span></div><p style="margin:0;padding:12px">You've heard every mural. Thanks for walking.</p></div>`;
+    $('ctrl').innerHTML = mode === 'idle'
+      ? `<button class="btn" data-act="gps"><span><small>Begin at the library</small>Start the walk</span></button><button class="btn ghost" data-act="demo">Demo walk</button>`
+      : `<button class="btn sm" data-act="skip">Next mural ▸</button><button class="btn sm ghost" data-act="end">End walk</button>`;
+    $('frames').innerHTML = S.map((s) => `<li class="${heard.has(s.id) ? 'on' : ''} ${playing === s.id ? 'play' : ''}"></li>`).join('');
+    $('heardCount').textContent = `${p2(heard.size)} / ${p2(S.length)} EXP`;
+    $('rows').innerHTML = S.map((s) => `<li><span class="pin ${heard.has(s.id) || playing === s.id ? 'on' : ''}">${heard.has(s.id) ? '✓' : p2(s.n)}</span><button data-open="${esc(s.id)}"><span class="rt">${esc(s.title)}</span><span class="muted">${esc(firstName(s.artist))}</span></button><span class="edge">${playing === s.id ? 'PLAYING' : heard.has(s.id) ? 'HEARD' : ''}</span></li>`).join('');
+    paintPins();
+  };
+
+  /* ---- player ---- */
+  const renderPlayer = () => {
+    const s = playing && S.find((x) => x.id === playing);
+    $('player').hidden = !s;
+    if (!s) return;
+    $('pImg').src = img(s.images[0]);
+    $('pTitle').textContent = s.title;
+    $('pSub').textContent = `STOP ${p2(s.n)} ▸ ${dur(s.duration)}`;
+    $('pBtn').innerHTML = audio.paused ? ICON.play : ICON.pause;
+    $('pBtn').setAttribute('aria-label', audio.paused ? 'Play' : 'Pause');
+  };
+  audio.addEventListener('timeupdate', () => { $('pBar').style.width = audio.duration ? (100 * audio.currentTime / audio.duration) + '%' : '0'; });
+  const refresh = () => { renderWalk(); renderPlayer(); renderStocks(); if ($('stopView').classList.contains('on')) renderStop(focusId); };
+  const play = (id) => {
+    if (playing !== id) { audio.load(S.find((x) => x.id === id)); playing = id; }
+    audio.play().catch(() => toast('Tap play to hear the story.'));
+    refresh();
+  };
+  audio.addEventListener('play', refresh);
+  audio.addEventListener('pause', refresh);
+  audio.addEventListener('ended', () => {
+    if (playing) heard.add(playing);
+    const done = playing; playing = null; refresh();
+    if (mode === 'walk' && done) walkOn();
+  });
+
+  /* ---- the demo walker: follows the real footpath route, one leg per mural ---- */
+  let anim = null;
+  const walker = $('walker');
+  const walkLeg = (i, then) => {
+    const pts = T.legs[i];
+    const segs = pts.slice(1).map((p, k) => Math.hypot(p[0] - pts[k][0], p[1] - pts[k][1]));
+    const total = segs.reduce((a, b) => a + b, 0);
+    const ms = Math.min(4000, 900 + total * 28);
+    const t0 = performance.now();
+    cancelAnimationFrame(anim);
+    const step = (now) => {
+      let d = Math.min(1, (now - t0) / ms) * total, k = 0;
+      while (k < segs.length - 1 && d > segs[k]) { d -= segs[k]; k++; }
+      const f = segs[k] ? Math.min(1, d / segs[k]) : 1;
+      walker.setAttribute('cx', pts[k][0] + (pts[k + 1][0] - pts[k][0]) * f);
+      walker.setAttribute('cy', pts[k][1] + (pts[k + 1][1] - pts[k][1]) * f);
+      if (now - t0 < ms) anim = requestAnimationFrame(step); else then();
+    };
+    anim = requestAnimationFrame(step);
+  };
+  const walkOn = () => {
+    const n = nextStop();
+    if (!n || mode !== 'walk') { if (!n) { mode = 'idle'; toast('Roll complete. Thanks for walking.'); refresh(); } return; }
+    leg = n.n - 1;
+    renderWalk();
+    walkLeg(leg, () => { if (mode !== 'walk') return; if (navigator.vibrate) navigator.vibrate([30, 60, 30]); toast(`Arrived: ${n.title}`); play(n.id); });
+  };
+  const startDemo = () => {
+    heard.clear(); playing = null; audio.stop();
+    walker.setAttribute('cx', T.start[0]); walker.setAttribute('cy', T.start[1]);
+    mode = 'walk'; go('walk'); refresh();
+    audio.stop();
+    walkOn();
+  };
+  const endWalk = () => { mode = 'idle'; cancelAnimationFrame(anim); audio.stop(); playing = null; refresh(); };
+
+  /* ---- events ---- */
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-shot],[data-tab],[data-tabgo],[data-open],[data-play],[data-act],#pBtn');
+    if (!t) return;
+    if (t.dataset.shot) { const n = t.dataset.shot; if (n === 'stop') renderStop(focusId); go(n); }
+    else if (t.dataset.tab || t.dataset.tabgo) go(t.dataset.tab || t.dataset.tabgo);
+    else if (t.dataset.open) { renderStop(t.dataset.open); go('stop'); }
+    else if (t.dataset.play) { const id = t.dataset.play; if (playing === id && !audio.paused) audio.pause(); else play(id); }
+    else if (t.id === 'pBtn') { if (audio.paused) audio.play().catch(() => {}); else audio.pause(); }
+    else if (t.dataset.act === 'demo') startDemo();
+    else if (t.dataset.act === 'gps') { toast('On a phone this follows your location. Here it runs as a demo walk.'); startDemo(); }
+    else if (t.dataset.act === 'skip') {
+      if (mode !== 'walk') return;
+      cancelAnimationFrame(anim);
+      if (playing) { heard.add(playing); audio.stop(); playing = null; refresh(); walkOn(); }
+      else { const n = nextStop(); if (n) { walker.setAttribute('cx', n.xy[0]); walker.setAttribute('cy', n.xy[1]); play(n.id); } }
+    }
+    else if (t.dataset.act === 'end') endWalk();
+  });
+
+  $('heroImg').src = img(S[0].images[0]);
+  $('heroImg').style.backgroundImage = `url('${S[0].lqip}')`;
+  renderStop(focusId);
+  refresh();
+}
+</script>
+</body>
+</html>

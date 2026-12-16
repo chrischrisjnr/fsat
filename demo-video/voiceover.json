@@ -1,0 +1,21 @@
+{
+  "voice": "af_bella",
+  "speed": 1.0,
+  "lines": [
+    { "id": "title", "text": "This is Frankston Street Art Walking Tours: a free audio guide to the city's murals. It's a working prototype, made to show Frankston City Council what's possible." },
+    { "id": "idea", "text": "Frankston has close to a hundred murals from its street art festival, hidden in laneways, car parks and shopfronts. The idea is simple. Give every visitor the experience of a gallery audio guide, out on the street." },
+    { "id": "start", "text": "The walk begins at Frankston Library. One tap starts the tour, and from then on, the phone can stay in your pocket." },
+    { "id": "arrive", "text": "Now watch the map. As the walker reaches the library wall, the guide picks up the story on its own." },
+    { "id": "walk", "text": "There are no buttons to press. The route follows real footpaths and laneways, and each mural's story begins as you arrive. Stories never talk over each other. In busy laneways, the next one simply waits its turn." },
+    { "id": "stop", "text": "Every mural has its own page, with photographs, the artist's credits, the year it was painted, and a full transcript for people who would rather read than listen." },
+    { "id": "murals", "text": "Fifteen murals, two point one kilometres, about an hour on foot. Murals you've heard turn black and white, so you can see at a glance what's left to find." },
+    { "id": "features", "text": "It runs on iPhone and Android, and in any browser. It's designed to keep guiding with the screen locked, and every story and photo is stored on the phone, so visitors don't need mobile data in the laneways." },
+    { "id": "council", "text": "Everything here was built from published festival and artist information. Before launch, we would review every story with the artists, secure permission for the photographs, and pilot the tours at the twenty twenty-seven festival. And because the festival adds new walls every two years, adding a mural takes minutes: a location, a few photos, and a story." },
+    { "id": "end", "text": "Frankston Street Art Walking Tours. Walk. Listen. Look up." }
+  ],
+  "clips": [
+    { "id": "intro", "src": "public/audio/intro.mp3", "to": 14.3, "label": "Welcome · in-app narration" },
+    { "id": "library-katira", "src": "public/audio/library-katira.mp3", "to": 11.3, "label": "Stop 01 · in-app narration" },
+    { "id": "the-messenger", "src": "public/audio/the-messenger.mp3", "to": 14.4, "label": "Stop 02 · in-app narration" }
+  ]
+}

@@ -1,0 +1,208 @@
+<!doctype html>
+<!-- The demo video's stage: 1920×1080. Story cards, and the live app in a phone
+     frame beside a caption column. record.cjs drives it through window.stage. -->
+<html lang="en-AU">
+<head>
+<meta charset="utf-8" />
+<title>Frankston Street Art Walking Tours — demo stage</title>
+<style>
+  @font-face { font-family: "Fjalla One"; src: url("/fonts/FjallaOne-Regular.woff2") format("woff2"); }
+  @font-face { font-family: "Instrument Serif"; src: url("/fonts/InstrumentSerif-Regular.woff2") format("woff2"); }
+  @font-face { font-family: "League Gothic"; src: url("/fonts/LeagueGothic-Regular.woff2") format("woff2"); }
+  :root {
+    --paper: #f6f4ef; --ink: #0f0f0f; --ink-2: rgba(15,15,15,.66); --ink-3: rgba(15,15,15,.42);
+    --paper-2: rgba(246,244,239,.66);
+    --head: "Fjalla One", sans-serif; --body: "Instrument Serif", serif;
+    --edge: ui-monospace, "DejaVu Sans Mono", monospace; --gothic: "League Gothic", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--paper); color: var(--ink); }
+  body { font-family: var(--body); -webkit-font-smoothing: antialiased; }
+
+  .label { font-family: var(--head); text-transform: uppercase; font-size: 26px; letter-spacing: -0.01em; }
+  .h { font-family: var(--head); font-weight: 400; letter-spacing: -0.012em; line-height: 1.02; }
+  .edge { font-family: var(--edge); font-size: 18px; letter-spacing: 0.14em; color: var(--ink-3); text-transform: uppercase; white-space: nowrap; }
+  .lede { font-size: 40px; line-height: 1.3; color: var(--ink-2); }
+
+  /* Layers: cards fade over the phone scene. */
+  .layer { position: absolute; inset: 0; z-index: 1; opacity: 0; transition: opacity 500ms ease; }
+  #phone { z-index: 0; isolation: isolate; }
+  .layer.on { opacity: 1; }
+  .layer:not(.on) { pointer-events: none; }
+  .card { padding: 90px 120px; }
+  .card--ink { background: var(--ink); color: var(--paper); }
+  .card--ink .edge { color: var(--paper-2); }
+  .card--paper { background: var(--paper); }
+
+  /* Chrome common to every phone scene. */
+  .bar { position: absolute; left: 120px; right: 120px; display: flex; justify-content: space-between; align-items: center; }
+  .bar--top { top: 54px; }
+  .bar--bottom { bottom: 50px; }
+
+  /* The poster lockup: logotype | rule | figures on one cap grid. */
+  .lockup { --cap: 120px; display: flex; align-items: flex-start; gap: calc(var(--cap) * .34); color: var(--ink); }
+  .lockup img { height: calc(var(--cap) * 3.324); display: block; }
+  .lockup .rule { align-self: stretch; width: 4px; background: currentColor; }
+  .lockup .meta { display: grid; margin-top: calc(var(--cap) * -.018); font-family: var(--gothic); text-transform: uppercase;
+    font-size: calc(var(--cap) / .735); line-height: calc(var(--cap) * 1.12); white-space: nowrap; }
+
+  /* Title & end cards */
+  #title, #end { display: grid; place-content: center; justify-items: center; gap: 64px; text-align: center; }
+  #title .label, #end .label { font-size: 30px; }
+
+  /* Idea card: words left, a contact sheet of murals right. */
+  #idea { display: grid; grid-template-columns: 1fr 1.05fr; gap: 90px; align-items: center; }
+  #idea .h { font-size: 104px; margin: 28px 0 36px; }
+  .sheet { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .sheet figure { border: 2px solid var(--ink); background: #fff; }
+  .sheet figcaption { display: flex; justify-content: space-between; background: var(--ink); color: var(--paper);
+    font-family: var(--head); font-size: 22px; padding: 8px 12px 5px; }
+  .sheet img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+
+  /* Phone scene */
+  #phone { display: grid; grid-template-columns: minmax(0, 1fr) 470px; gap: 120px; align-items: center; padding: 0 230px 0 120px; }
+  .caption .h { font-size: 96px; margin: 26px 0 30px; max-width: 13ch; }
+  .caption .lede { max-width: 24ch; }
+  .caption > * { transition: opacity 350ms ease, transform 350ms ease; }
+  .caption.swap > * { opacity: 0; transform: translateY(10px); }
+  .speaker { display: inline-flex; align-items: center; gap: 14px; margin-top: 46px; padding: 12px 18px; border: 2px solid var(--ink); font-family: var(--edge); font-size: 18px; letter-spacing: .14em; text-transform: uppercase; }
+  .speaker::before { content: ""; width: 14px; height: 14px; background: var(--ink); }
+  .speaker.guide { background: var(--ink); color: var(--paper); }
+  .speaker.guide::before { background: var(--paper); animation: pulse 1s steps(2, start) infinite; }
+  @keyframes pulse { to { visibility: hidden; } }
+
+  .device { position: relative; width: 470px; height: 1000px; padding: 18px; background: var(--ink); border-radius: 64px; justify-self: center;
+    box-shadow: 0 0 0 2px #2a2a2a inset; }
+  .device .screen { width: 434px; height: 940px; border-radius: 48px; overflow: hidden; background: var(--paper); position: relative; }
+  /* 390 CSS px wide, like an iPhone 13/14, under a 48 px status bar. */
+  .device iframe { border: 0; width: 390px; height: 802px; transform: scale(1.1128); transform-origin: 0 0; display: block; }
+  .device .status { height: 48px; display: flex; justify-content: space-between; align-items: center; padding: 6px 34px 0 40px;
+    font: 600 17px/1 system-ui, sans-serif; color: var(--ink); }
+  .device .status i { display: inline-block; width: 26px; height: 12px; border: 1.5px solid var(--ink); border-radius: 3px; position: relative; }
+  .device .status i::after { content: ""; position: absolute; inset: 1.5px 5px 1.5px 1.5px; background: var(--ink); border-radius: 1px; }
+  .device .notch { position: absolute; z-index: 2; top: 29px; left: 50%; width: 112px; height: 30px; margin-left: -56px; background: var(--ink); border-radius: 20px; }
+
+  /* Features card (ink) */
+  #features { display: grid; align-content: center; }
+  #features .h { font-size: 110px; margin: 26px 0 70px; }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 2px solid var(--paper); }
+  .steps > div { padding: 40px 36px 0 0; }
+  .steps > div + div { padding-left: 36px; border-left: 2px solid rgba(246,244,239,.35); }
+  .steps .num { font-family: var(--head); font-size: 96px; display: block; margin-bottom: 26px; }
+  .steps .t { font-family: var(--head); font-size: 40px; text-transform: uppercase; display: block; margin-bottom: 14px; }
+  .steps p { font-size: 32px; line-height: 1.3; color: var(--paper-2); }
+
+  /* Council card */
+  #council { display: grid; grid-template-columns: 1fr 1fr; gap: 110px; align-content: center; }
+  #council .h { font-size: 100px; margin: 28px 0 0; }
+  .list { border-top: 2px solid var(--ink); }
+  .list li { list-style: none; display: grid; grid-template-columns: 90px 1fr; gap: 20px; padding: 26px 0; border-bottom: 2px solid var(--ink); }
+  .list .num { font-family: var(--head); font-size: 56px; line-height: 1; }
+  .list b { font-family: var(--head); font-weight: 400; font-size: 40px; text-transform: uppercase; display: block; line-height: 1.05; }
+  .list span { font-size: 30px; color: var(--ink-2); }
+  .add { margin-top: 44px; display: flex; gap: 0; }
+  .add span { flex: 1; text-align: center; padding: 16px 0 12px; font-family: var(--head); font-size: 26px; text-transform: uppercase; border: 2px solid var(--ink); }
+  .add span + span { border-left: 0; }
+  .add span:last-child { background: var(--ink); color: var(--paper); }
+</style>
+</head>
+<body>
+  <!-- PHONE SCENE (underneath) -->
+  <section id="phone" class="layer on">
+    <div class="bar bar--top"><img src="/brand/logotype.svg" alt="" style="height:78px" /></div>
+    <div class="caption" id="caption">
+      <p class="label" data-c="label"></p>
+      <h1 class="h" data-c="title"></h1>
+      <p class="lede" data-c="body"></p>
+      <p class="speaker" id="speaker">Presenter</p>
+    </div>
+    <div class="device"><div class="notch"></div><div class="screen">
+      <div class="status"><span>9:41</span><i></i></div>
+      <iframe id="app" src="/#/" allow="geolocation; autoplay" title="The app"></iframe>
+    </div></div>
+    <div class="bar bar--bottom" style="right:auto; flex-direction: column; align-items: flex-start; gap: 14px">
+      <span class="edge" id="footnote" style="color: var(--ink)"></span>
+      <span class="edge">Prototype demo ▸ for Frankston City Council</span></div>
+  </section>
+
+  <!-- CARDS -->
+  <section id="title" class="layer card card--paper">
+    <p class="label">A working prototype for Frankston City Council</p>
+    <div class="lockup"><img src="/brand/logotype.svg" alt="Frankston Street Art Walking Tours" /><span class="rule"></span>
+      <span class="meta"><span>15</span><span>Murals</span><span>2.1 km</span></span></div>
+    <p class="edge">A location-triggered audio guide ▸ iPhone ▸ Android ▸ web</p>
+  </section>
+
+  <section id="idea" class="layer card card--paper">
+    <div>
+      <p class="label">The idea</p>
+      <h1 class="h">A gallery audio guide, out on the street.</h1>
+      <p class="lede">Close to a hundred festival murals hide in Frankston's laneways, car parks and shopfronts. Each one has a story.</p>
+    </div>
+    <div class="sheet" id="sheet"></div>
+  </section>
+
+  <section id="features" class="layer card card--ink">
+    <p class="label">Built for walking</p>
+    <h1 class="h">Phone in pocket. Eyes on the walls.</h1>
+    <div class="steps">
+      <div><span class="num">01</span><span class="t">iPhone, Android, web</span><p>One codebase: native apps and an installable website.</p></div>
+      <div><span class="num">02</span><span class="t">Screen locked</span><p>Designed to keep guiding with the phone in a pocket.</p></div>
+      <div><span class="num">03</span><span class="t">Works offline</span><p>Every story and photo lives on the phone. No data needed.</p></div>
+      <div><span class="num">04</span><span class="t">For everyone</span><p>A full transcript for every mural, and screen-reader support.</p></div>
+    </div>
+  </section>
+
+  <section id="council" class="layer card card--paper">
+    <div>
+      <p class="label">For Frankston City Council</p>
+      <h1 class="h">From prototype to the 2027 festival.</h1>
+      <div class="add"><span>Location</span><span>Photos</span><span>Story</span><span>Live</span></div>
+      <p class="edge" style="margin-top:18px">Adding a new festival wall ▸ minutes, not weeks</p>
+    </div>
+    <ol class="list">
+      <li><span class="num">01</span><div><b>Artist review</b><span>Every story checked with the artist who painted it.</span></div></li>
+      <li><span class="num">02</span><div><b>Photo permissions</b><span>Licensed images, or new photography of each wall.</span></div></li>
+      <li><span class="num">03</span><div><b>Festival pilot</b><span>Live on the streets for the 2027 festival.</span></div></li>
+    </ol>
+  </section>
+
+  <section id="end" class="layer card card--paper">
+    <div class="lockup" style="--cap: 104px"><img src="/brand/logotype.svg" alt="Frankston Street Art Walking Tours" /><span class="rule"></span>
+      <span class="meta"><span>Walk.</span><span>Listen.</span><span>Look up.</span></span></div>
+    <p class="edge">Working prototype ▸ December 2026 ▸ Not an official council product</p>
+  </section>
+
+<script type="module">
+  // Contact sheet of murals for the idea card.
+  const sheet = [['adnate-0', '10', '2022'], ['hard-thirteen-0', '08', '2023'], ['the-messenger-0', '02', '2021'],
+                 ['sofles-0', '15', '2021'], ['get-along-gang-0', '05', '2021'], ['sad-eyed-lady-0', '07', '2023']];
+  document.getElementById('sheet').innerHTML = sheet.map(([img, no, yr]) =>
+    `<figure><figcaption><span>No. ${no}</span><span>${yr}</span></figcaption><img src="/img/murals/${img}-640.webp" alt=""></figure>`).join('');
+
+  const $ = (id) => document.getElementById(id);
+  const caption = $('caption');
+  window.stage = {
+    /** Fade to a card, or back to the phone scene ('phone'). */
+    show(id) {
+      for (const el of document.querySelectorAll('.layer:not(#phone)')) el.classList.toggle('on', el.id === id);
+    },
+    async caption({ label, title, body }) {
+      caption.classList.add('swap');
+      await new Promise((r) => setTimeout(r, 360));
+      caption.querySelector('[data-c=label]').textContent = label;
+      caption.querySelector('[data-c=title]').textContent = title;
+      caption.querySelector('[data-c=body]').textContent = body;
+      caption.classList.remove('swap');
+    },
+    speaker(kind, text) {
+      $('speaker').className = `speaker ${kind}`;
+      $('speaker').textContent = text;
+    },
+    footnote(text) { $('footnote').textContent = text; },
+  };
+  await document.fonts.ready;
+  window.stageReady = true;
+</script>
+</body>
+</html>

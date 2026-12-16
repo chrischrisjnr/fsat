@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Walk the walls: a proof-of-concept audio tour of Frankston's street art</title>
+<meta name="claude:search" content="A design case study page for a self-guided audio walking tour of Frankston's street art murals. The left column explains the problem, the idea and five design principles; the right column holds a working phone prototype of the app, with a demo walk that plays each mural's story as the walker arrives, a route map, a gallery of fifteen murals and a mural detail screen. Off-white editorial layout like a studio portfolio piece, with a black-and-white film-packaging style inside the phone.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Fjalla+One&family=League+Gothic&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#F7F6F2;--ink:#141414;--soft:#55554F;--line:#D8D6CF;--red:#E5473F}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Inter Tight",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.site{max-width:1240px;margin:0 auto;padding-inline:clamp(20px,6vw,110px)}
+header.site{display:flex;justify-content:space-between;gap:16px;padding-top:40px;font-size:15px;font-weight:600}
+header.site a{text-decoration:none}
+main.site{display:grid;grid-template-columns:minmax(0,1fr) 430px;gap:clamp(32px,6vw,110px);padding-top:72px;padding-bottom:72px;align-items:start}
+.poc{display:inline-block;margin:0 0 22px;padding:5px 14px;border:1.5px solid var(--ink);border-radius:999px;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;line-height:1.4}
+.copy p.poc{color:var(--ink)}
+.copy strong{color:var(--ink);font-weight:600}
+h1.title{margin:0 0 28px;font-size:clamp(56px,8vw,92px);line-height:1;letter-spacing:-0.035em;font-weight:700}
+h1.title em{font-family:"Instrument Serif",serif;font-weight:400;letter-spacing:-0.01em}
+.copy p{margin:0 0 14px;color:var(--soft);max-width:62ch}
+.copy h2{margin:44px 0 10px;font-size:22px;font-weight:600;letter-spacing:-0.01em}
+.copy ol{list-style:none;margin:0;padding:0;border-top:1px solid var(--line);max-width:62ch}
+.copy ol li{display:grid;grid-template-columns:34px 1fr;padding:14px 0;border-bottom:1px solid var(--line);color:var(--soft)}
+.copy ol b{color:var(--ink);font-weight:600}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;max-width:62ch;margin-top:22px}
+.facts div{background:var(--bg);padding:14px 16px;font-size:14px;color:var(--soft);line-height:1.4}
+.facts b{display:block;font-size:22px;color:var(--ink);font-weight:600;margin-bottom:2px}
+.small{font-size:14px}
+.copy ul.caveats{list-style:none;margin:0;padding:0;border-top:1px solid var(--line);max-width:62ch;font-size:15px}
+.copy ul.caveats li{padding:10px 0;border-bottom:1px solid var(--line);color:var(--soft)}
+.copy ul.caveats b{color:var(--ink);font-weight:600}
+.proto{position:sticky;top:24px;display:flex;flex-direction:column;align-items:center;gap:18px}
+.tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.tabs button{font:500 14px "Inter Tight",sans-serif;display:flex;align-items:center;gap:8px;min-height:40px;padding:0 14px 0 6px;border-radius:20px;border:1px solid var(--line);background:#FFF;color:var(--ink);cursor:pointer}
+.tabs button span{width:24px;height:24px;border-radius:12px;background:#EFEDE7;display:grid;place-items:center;font-size:12px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:#FFF;border-color:var(--ink)}
+.tabs button[aria-pressed=true] span{background:var(--red);color:#FFF}
+:focus-visible{outline:3px solid #2E6FB7;outline-offset:2px}
+.phone{width:min(100%,390px);height:800px;border:12px solid #141414;border-radius:52px;background:#f6f4ef;overflow:hidden;box-shadow:0 30px 60px -30px rgba(20,20,20,.35);position:relative}
+.note{font-size:14px;color:var(--soft);text-align:center;max-width:340px;margin:0}
+footer.site{display:flex;justify-content:space-between;gap:16px;border-top:1px solid var(--ink);padding-top:22px;padding-bottom:48px;font-size:14px}
+footer.site a{font-weight:600;text-underline-offset:4px}
+@media(max-width:980px){main.site{grid-template-columns:minmax(0,1fr)}.proto{position:static}}
+
+/* ---------- The app, in its own Automono style ---------- */
+.app{--paper:#f6f4ef;--ink:#0f0f0f;--ink2:rgba(15,15,15,.66);--ink3:rgba(15,15,15,.5);--head:"Fjalla One","Arial Narrow",sans-serif;--body:"Instrument Serif",Georgia,serif;--edge:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  position:absolute;inset:0;display:flex;flex-direction:column;background:var(--paper);color:var(--ink);font:19px/1.38 var(--body)}
+.app button{font:inherit;color:inherit;cursor:pointer}
+.app a{color:inherit}
+.scroll{flex:1;overflow-y:auto;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.v{display:none}.v.on{display:block}
+.pad{padding:18px}
+.lbl,.btn,.h,.tab,.num{font-family:var(--head);font-weight:400;letter-spacing:-0.012em;line-height:1.06}
+.lbl,.btn,.tab{text-transform:uppercase}
+.lbl{font-size:13px}
+.edge{font-family:var(--edge);font-size:10px;letter-spacing:.12em;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.h1{font-family:var(--head);font-size:40px;line-height:1.04;margin:10px 0 0}
+.h2{font-family:var(--head);font-size:32px;line-height:1.04;margin:0 0 8px}
+.h3{font-family:var(--head);font-size:20px;line-height:1.1;margin:0 0 4px}
+.lede{color:var(--ink2);margin:10px 0 0;font-size:20px}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:10px 16px;background:var(--ink);color:var(--paper)!important;border:1.5px solid var(--ink);font-size:17px;text-align:left;width:100%}
+.btn small{display:block;font-size:10px;opacity:.75;margin-bottom:3px}
+.ghost{background:transparent;color:var(--ink)!important}
+.sm{min-height:44px;font-size:14px;width:auto}
+.cta{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.lockwrap{container-type:inline-size;margin:16px 0 0}
+/* Scale the lockup with the screen so the stats never run off the edge. */
+.lockup{--cap:min(34px,calc((100cqi - 4px) / 10.8));display:flex;align-items:flex-start;gap:calc(var(--cap)*.34);margin:0;white-space:nowrap}
+.lockup img{height:calc(var(--cap)*3.324);width:auto;flex:none}
+.lockup i{width:2px;align-self:stretch;background:var(--ink);flex:none}
+.lockup span{display:grid;font:calc(var(--cap)/.735)/calc(var(--cap)*1.12) "League Gothic",var(--head);text-transform:uppercase;margin-top:calc(var(--cap)*-.018)}
+.frame{position:relative;display:block;border:1.5px solid var(--ink);margin-top:18px;background:#ddd}
+.frame img,.media img{display:block;width:100%;height:100%;object-fit:cover;background-size:cover}
+.frame img{aspect-ratio:4/5}
+.tag{position:absolute;top:10px;background:var(--paper);border:1.5px solid var(--ink);padding:5px 7px;font:12px/1 var(--head);text-transform:uppercase;max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag.l{left:10px}.tag.r{right:10px}
+.cap{display:flex;justify-content:space-between;gap:10px;padding-top:6px}
+.strip{background:var(--ink);color:var(--paper);padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:22px}
+.strip .edge{color:rgba(246,244,239,.7)}
+.steps{border:1.5px solid var(--ink);background:#fff;margin-top:6px}
+.steps div{padding:14px;border-top:1.5px solid var(--ink)}
+.steps div:first-child{border-top:0}
+.steps p{margin:0;font-size:17px;color:var(--ink2)}
+.num{font-size:28px;display:block;margin-bottom:4px}
+.sec{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1.5px solid var(--ink);padding-bottom:6px;margin:26px 0 12px}
+.band{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--ink);color:var(--paper);padding:9px 12px}
+.band .edge{color:rgba(246,244,239,.7)}
+.map{border:1.5px solid var(--ink);background:#fff;position:relative}
+.map svg{display:block;width:100%;height:auto}
+.box{display:block;border:1.5px solid var(--ink);background:#fff;text-decoration:none;margin-top:12px;width:100%;padding:0;text-align:left}
+.next{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;padding:10px}
+.next img{width:64px;height:64px;object-fit:cover;display:block}
+.muted{color:var(--ink2);font-size:17px}
+.frames{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:3px;list-style:none;margin:8px 0 0;padding:5px;background:var(--ink)}
+.frames li{aspect-ratio:3/4;background:rgba(246,244,239,.16)}
+.frames li.on{background:var(--paper)}
+.frames li.play{background:var(--paper);animation:blink 1s steps(2,start) infinite}
+@keyframes blink{to{opacity:.25}}
+.rows{list-style:none;margin:10px 0 0;padding:0}
+.rows li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--ink)}
+.rows button{background:none;border:0;padding:0;text-align:left;min-height:40px}
+.pin{width:26px;height:26px;display:grid;place-items:center;border:1.5px solid var(--ink);font:12px/1 var(--head)}
+.pin.on{background:var(--ink);color:var(--paper)}
+.rt{display:block;font:17px/1.15 var(--head);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rows .muted{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.stocks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.stock{background:#fff;border:1.5px solid var(--ink);padding:0;text-align:left;display:flex;flex-direction:column}
+.stock header{display:flex;justify-content:space-between;background:var(--ink);color:var(--paper);padding:8px 9px 5px;font:22px/1 var(--head)}
+.stock .media{aspect-ratio:4/5;border-bottom:1.5px solid var(--ink);overflow:hidden}
+.stock.heard img{filter:grayscale(1) contrast(1.08)}
+.stock .b{padding:9px}
+.stock .h3{font-size:16px}
+.stock .sa{display:block;margin:0 0 6px;font-size:15px;line-height:1.25;color:var(--ink2)}
+.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-block:1.5px solid var(--ink)}
+.gal::-webkit-scrollbar{display:none}
+.gal img{flex:0 0 100%;width:100%;aspect-ratio:4/3;object-fit:cover;scroll-snap-align:start;background-size:cover}
+.transcript{font-size:17px;color:var(--ink2);margin:8px 0 0}
+details{border-top:1.5px solid var(--ink);margin-top:16px;padding-top:10px}
+summary{font:17px var(--head);text-transform:uppercase;cursor:pointer;min-height:32px}
+.check{display:grid;grid-template-columns:26px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--ink);cursor:pointer}
+.check input{width:22px;height:22px;accent-color:#0f0f0f;margin:2px 0 0}
+.ink{background:var(--ink);color:var(--paper);text-align:center;padding:40px 18px;margin:22px -18px -18px}
+.ink .h1{font-size:46px}
+.ink p{color:rgba(246,244,239,.75);font-size:17px}
+.player{background:var(--paper);border-top:1.5px solid var(--ink);display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:10px;align-items:center;padding:8px 12px}
+.player[hidden]{display:none}
+.player img{width:44px;height:44px;object-fit:cover;display:block}
+.player .rt{font-size:15px}
+.bar{height:3px;background:rgba(15,15,15,.15);margin-top:5px}
+.bar i{display:block;height:100%;width:0;background:var(--ink)}
+.icon{width:44px;height:44px;border:1.5px solid var(--ink);background:var(--ink);color:var(--paper)!important;display:grid;place-items:center;padding:0}
+.tabbar{display:grid;grid-template-columns:repeat(4,1fr);border-top:1.5px solid var(--ink);background:var(--paper);padding-bottom:8px}
+.tab{background:none;border:0;min-height:58px;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.tab[aria-current=page]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.toast{position:absolute;left:12px;right:12px;top:12px;background:var(--ink);color:var(--paper);padding:10px 12px;font-size:16px;z-index:5}
+.toast[hidden]{display:none}
+.walker{transition:none}
+@media(prefers-reduced-motion:reduce){.frames li.play{animation:none}}
+</style>
+</head>
+<body>
+<header class="site">
+  <a href="https://www.tuna.studio/">Christopher Costuna</a>
+  <a href="mailto:chris@tuna.studio">chris@tuna.studio</a>
+</header>
+
+<main class="site">
+  <div class="copy">
+    <p class="poc">Proof of concept</p>
+    <h1 class="title">Walk the <em>walls</em></h1>
+    <p>A self-guided audio tour of Frankston's street art. Each mural's story plays as you reach it, like an audio guide in a gallery.</p>
+    <p><strong>A proof of concept, not a released app.</strong> Not affiliated with Frankston City Council. Photos by World Street Art Hunter via Street Art Cities, used for a non-commercial demo.</p>
+
+    <h2>The problem</h2>
+    <p>Frankston has more than 90 murals, but its guided tour runs only on set Sundays, must be booked five days ahead and is cancelled in heat or rain.</p>
+
+    <h2>The idea</h2>
+    <p>Put the tour in your pocket. Walk with headphones in, and each story starts within 20 metres of its wall, even with no signal.</p>
+
+    <div class="facts" aria-label="The tour in numbers">
+      <div><b>15</b>murals</div>
+      <div><b>2.1 km</b>on foot</div>
+      <div><b>16 min</b>of stories</div>
+      <div><b>20 m</b>to trigger</div>
+    </div>
+
+    <h2>Design principles</h2>
+    <ol>
+      <li><span>1</span><span><b>Eyes up, phone down.</b> Stories play on arrival, even with the screen locked.</span></li>
+      <li><span>2</span><span><b>Never interrupt.</b> Nearby murals wait their turn.</span></li>
+      <li><span>3</span><span><b>Forgive the GPS.</b> Stories start at 22 m, release at 40 m and ignore poor readings.</span></li>
+      <li><span>4</span><span><b>Work offline.</b> The route, stories and photos live in the app.</span></li>
+      <li><span>5</span><span><b>Open to everyone.</b> Free, with a transcript for every stop.</span></li>
+    </ol>
+
+    <h2>Caveats</h2>
+    <ul class="caveats">
+      <li><b>Mural details</b> (titles, artists, years, festivals and locations) were taken from Street Art Cities listings and published council and festival pages.</li>
+      <li><b>Photos</b> are by World Street Art Hunter via Street Art Cities. They haven't been cleared with the photographer or the artists.</li>
+      <li><b>Stories, transcripts and this page's text</b> were written by an AI language model (Claude) from that online material. The artists and the council haven't reviewed them, and they may contain errors. Descriptions of the artworks are interpretive.</li>
+      <li><b>The voice</b> is synthetic: __VOICED__.</li>
+      <li><b>The walking route</b> comes from OpenStreetMap data. Tour times and booking rules are from the Frankston Arts Centre website, December 2026.</li>
+    </ul>
+    <p class="small" style="margin-top:22px">Built with Capacitor for iOS and Android.</p>
+  </div>
+
+  <div class="proto">
+    <nav class="tabs" aria-label="Prototype screens">
+      <button data-shot="home" aria-pressed="true"><span>1</span>Start</button>
+      <button data-shot="walk" aria-pressed="false"><span>2</span>Demo walk</button>
+      <button data-shot="murals" aria-pressed="false"><span>3</span>The murals</button>
+      <button data-shot="stop" aria-pressed="false"><span>4</span>A mural</button>
+      <button data-shot="about" aria-pressed="false"><span>5</span>About</button>
+    </nav>
+
+    <div class="phone">
+      <div class="app" id="app">
+        <div class="toast" id="toast" role="status" hidden></div>
+        <div class="scroll" id="scroll">
+
+          <section class="v on" data-v="home" aria-label="Start">
+            <div class="pad">
+              <p class="lbl" style="margin:6px 0 0">Self-guided audio tour</p>
+              <div class="lockwrap"><h2 class="lockup" style="font-weight:400">
+                <img src="__BASE__brand/logotype.svg" alt="Frankston Street Art Walking Tours">
+                <i aria-hidden="true"></i>
+                <span><span id="nMurals">15</span><span>Murals</span><span>2.1 km</span></span>
+              </h2></div>
+              <p class="lede">Walk. Listen. Look up. As you reach each mural in Frankston's laneways, its story starts to play, like an audio guide in a&nbsp;gallery.</p>
+              <div class="cta">
+                <button class="btn" data-act="gps"><span><small>Begin at the library</small>Start the walk</span></button>
+                <button class="btn ghost" data-act="demo">Try a demo walk</button>
+              </div>
+              <span class="edge" style="margin-top:12px">≈ 58 MIN ▸ FREE ▸ FROM THE LIBRARY</span>
+              <button class="frame" data-open="library-katira" style="padding:0;width:100%;text-align:left" aria-label="Stop 1: Untitled (Library wall) by Katherine Gailer">
+                <img id="heroImg" alt="" src="">
+                <span class="tag l">Stop 01</span><span class="tag r">Katherine Gailer</span>
+              </button>
+              <div class="cap"><span class="edge">FRANKSTON LIBRARY ▸ 2023</span><span class="edge">PHOTO · WORLD STREET ART HUNTER</span></div>
+            </div>
+            <div class="strip"><span class="h3" style="margin:0;font-size:18px">No guide to follow. No buttons to press.</span><span class="edge">AUTO PLAY ● ON</span></div>
+            <div class="pad">
+              <div class="sec"><span class="lbl">Process</span><span class="edge">3 STEPS</span></div>
+              <p class="h2">Walk. Arrive. Listen.</p>
+              <div class="steps">
+                <div><span class="num">01</span><p class="h3">Walk</p><p>Start at the Frankston Library forecourt, 60 Playne Street. Tap Start and allow location access.</p></div>
+                <div><span class="num">02</span><p class="h3">Arrive</p><p>Come within about twenty metres of a mural and its story begins. Arrive mid-story? The next one waits its turn.</p></div>
+                <div><span class="num">03</span><p class="h3">Listen</p><p>Pocket the phone, headphones in. Every story has a transcript, and the walk works offline.</p></div>
+              </div>
+              <div class="ink"><p class="lbl" style="color:rgba(246,244,239,.75)">The house rule</p><p class="h1">Eyes up. Phone&nbsp;down.</p><p>The guide speaks when you arrive, so you can keep your eyes on the art. Some walls are in working car parks and laneways: mind the traffic.</p></div>
+            </div>
+          </section>
+
+          <section class="v" data-v="walk" aria-label="Map and demo walk">
+            <div class="map">
+              <svg id="map" viewBox="0 0 354 300" role="img" aria-label="Map of the walking route and the fifteen murals"></svg>
+            </div>
+            <div class="pad" style="padding-top:12px">
+              <div class="band" id="status"><span class="lbl">Not started</span><span class="edge">START ▸ FRANKSTON LIBRARY FORECOURT</span></div>
+              <div id="next"></div>
+              <div class="ctrl" id="ctrl"></div>
+              <div style="margin-top:16px" class="sec"><span class="lbl">Heard</span><span class="edge" id="heardCount">00 / 15 EXP</span></div>
+              <ol class="frames" id="frames" aria-label="Murals heard"></ol>
+              <ol class="rows" id="rows"></ol>
+            </div>
+          </section>
+
+          <section class="v" data-v="murals" aria-label="The murals">
+            <div class="pad">
+              <div class="sec"><span class="lbl">The murals</span><span class="edge">ROLL 01 ▸ 15 EXP</span></div>
+              <p class="h1">On the wall.</p>
+              <p class="lede">15 stops, about 2.1 km on foot, and around 58 minutes with every story.</p>
+              <div class="stocks" id="stocks"></div>
+            </div>
+          </section>
+
+          <section class="v" data-v="stop" aria-label="A mural" id="stopView"></section>
+
+          <section class="v" data-v="about" aria-label="About">
+            <div class="pad">
+              <div class="sec"><span class="lbl">About</span><span class="edge">PROOF OF CONCEPT</span></div>
+              <p class="h1">A gallery guide for the street.</p>
+              <p class="lede">An audio walking tour for the Frankston Street Art Festival. Every mural tells its own story the moment you&nbsp;arrive.</p>
+              <div class="sec"><span class="lbl">Settings</span><span class="edge">ON / OFF</span></div>
+              <label class="check"><input type="checkbox" checked><span><span class="h3">Play stories on arrival</span><span class="muted" style="display:block">Turn off to get a notice instead, then tap to listen.</span></span></label>
+              <label class="check"><input type="checkbox" checked><span><span class="h3">Haptics on arrival</span><span class="muted" style="display:block">A double tap when you reach a mural.</span></span></label>
+              <label class="check"><input type="checkbox"><span><span class="h3">Keep the screen on</span><span class="muted" style="display:block">Optional: the app keeps guiding you with the screen locked.</span></span></label>
+              <div class="sec"><span class="lbl">Offline</span><span class="edge">ON BOARD</span></div>
+              <p style="margin:0">All fifteen stories and photographs are inside the app. Only the street map needs data, and tiles you've seen are kept.</p>
+              <div class="sec"><span class="lbl">Credits</span><span class="edge">TECHNICAL DATA</span></div>
+              <details open><summary>The murals</summary><p class="transcript">By the artists named on each stop, commissioned through Frankston City Council's Big Picture Fest, now the Frankston Street Art Festival.</p></details>
+              <details><summary>The photographs</summary><p class="transcript">By World Street Art Hunter, via Street Art Cities. Not yet cleared with the photographer or the artists.</p></details>
+              <details><summary>The narration</summary><p class="transcript">Written by an AI language model from published festival, council and artist descriptions, and voiced by __VOICED__. Not reviewed by the artists or the council. Descriptions of the artworks are interpretive.</p></details>
+              <details><summary>The map</summary><p class="transcript">Route data © OpenStreetMap contributors.</p></details>
+            </div>
+          </section>
+
+        </div>
+
+        <div class="player" id="player" hidden>
+          <img id="pImg" alt="">
+          <div><span class="rt" id="pTitle"></span><span class="edge" id="pSub"></span><div class="bar"><i id="pBar"></i></div></div>
+          <button class="icon" id="pBtn" aria-label="Pause"></button>
+        </div>
+        <nav class="tabbar" aria-label="App">
+          <button class="tab" data-tab="home"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 20l3-16M15 20l3-16"/><circle cx="9" cy="4" r="1.5"/></svg>Walk</button>
+          <button class="tab" data-tab="walk"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Map</button>
+          <button class="tab" data-tab="murals"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/></svg>Murals</button>
+          <button class="tab" data-tab="about"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>About</button>
+        </nav>
+      </div>
+    </div>
+    <p class="note">__NOTE__</p>
+  </div>
+</main>
+
+<footer class="site">
+  <span>A proof of concept by Tuna Studio, Melbourne</span>
+  <a href="https://www.tuna.studio/">Back to tuna.studio ↗</a>
+</footer>
+
+<script type="application/json" id="tour">__DATA__</script>
+<script>
+{
+  const T = JSON.parse(document.getElementById('tour').textContent);
+  const S = T.stops;
+  const $ = (id) => document.getElementById(id);
+  const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const p2 = (n) => String(n).padStart(2, '0');
+  const dur = (s) => `${Math.floor(s / 60)}:${p2(Math.round(s % 60))}`;
+  const img = (name) => `${T.base}${T.imgDir}${name}-640.webp`;
+  const place = (a) => a.split(',')[0].replace(/\bStreet\b/g, 'St').replace(/\bLane\b/g, 'Ln').toUpperCase();
+  const firstName = (a) => a.split(/,| with | assisted/)[0];
+  const ICON = {
+    play: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>',
+    pause: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>'
+  };
+
+  const heard = new Set();
+  let playing = null, mode = 'idle', leg = 0, focusId = 'the-messenger';
+  /* The app plays recorded narration. This page reads each transcript with the browser's
+     own voice where it can, and falls back to a short timed pause where it can't. */
+  const recorded = () => {
+    const el = new Audio();
+    el.preload = 'none';
+    return Object.assign(el, {
+      load(stop) { el.pause(); el.src = `${T.base}${T.audioDir}${stop.id}.mp3`; },
+      stop() { el.pause(); el.removeAttribute('src'); HTMLMediaElement.prototype.load.call(el); }
+    });
+  };
+  const audio = T.audioDir ? recorded() : (() => {
+    const synth = window.speechSynthesis;
+    // Prefer an Australian voice when the device has one (e.g. Karen on Apple devices).
+    const aussie = () => { const vs = synth ? synth.getVoices() : []; return vs.find((v) => /^en[-_]AU$/i.test(v.lang) && v.localService) || vs.find((v) => /^en[-_]AU$/i.test(v.lang)) || null; };
+    if (synth) synth.getVoices();
+    const L = { play: [], pause: [], ended: [], timeupdate: [] };
+    const fire = (k) => L[k].forEach((f) => f());
+    let text = '', paused = true, t0 = 0, spent = 0, timer = null, tick = null;
+    const est = () => Math.max(4, text.split(/\s+/).length / 2.6);
+    const stopTimers = () => { clearTimeout(timer); clearInterval(tick); };
+    const done = () => { stopTimers(); paused = true; spent = 0; fire('ended'); };
+    const a = {
+      duration: 0, currentTime: 0,
+      get paused() { return paused; },
+      addEventListener: (k, f) => L[k].push(f),
+      load(stop) { this.pause(); if (synth) synth.cancel(); text = stop.narration; spent = 0; this.currentTime = 0; this.duration = est(); this.fresh = true; },
+      play() {
+        if (!text) return Promise.resolve();
+        paused = false; t0 = performance.now();
+        if (synth && window.SpeechSynthesisUtterance) {
+          if (this.fresh) {
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = 'en-AU'; u.rate = 1;
+            const v = aussie(); if (v) u.voice = v;
+            u.onend = () => { if (!paused) done(); };
+            u.onerror = () => { if (!paused) { stopTimers(); timer = setTimeout(done, 5000); } };
+            synth.speak(u); this.fresh = false;
+          } else synth.resume();
+        } else { timer = setTimeout(done, Math.min(8, this.duration - spent) * 1000); }
+        tick = setInterval(() => { this.currentTime = Math.min(this.duration, spent + (performance.now() - t0) / 1000); fire('timeupdate'); }, 250);
+        fire('play'); return Promise.resolve();
+      },
+      pause() {
+        if (paused) return; paused = true; spent += (performance.now() - t0) / 1000; stopTimers();
+        if (synth) synth.pause(); fire('pause');
+      },
+      stop() { paused = true; stopTimers(); if (synth) synth.cancel(); text = ''; }
+    };
+    return a;
+  })();
+
+  /* ---- screens ---- */
+  const views = [...document.querySelectorAll('.v')];
+  const shots = [...document.querySelectorAll('.tabs button')];
+  const tabs = [...document.querySelectorAll('.tab')];
+  const go = (name) => {
+    views.forEach((v) => v.classList.toggle('on', v.dataset.v === name));
+    shots.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.shot === name)));
+    const t = name === 'stop' ? 'murals' : name;
+    tabs.forEach((b) => { if (b.dataset.tab === t) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    $('scroll').scrollTop = 0;
+  };
+  const toast = (msg) => { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 3200); };
+
+  /* ---- murals grid ---- */
+  const renderStocks = () => {
+    $('stocks').innerHTML = S.map((s) => `
+      <button class="stock${heard.has(s.id) ? ' heard' : ''}" data-open="${esc(s.id)}" aria-label="Stop ${s.n}: ${esc(s.title)} by ${esc(s.artist)}">
+        <header><span>No.&nbsp;${p2(s.n)}</span><span>${s.year}</span></header>
+        <span class="media" style="display:block"><img src="${img(s.images[0])}" alt="" loading="lazy" style="background-image:url('${s.lqip}')"></span>
+        <span class="b" style="display:block"><span class="h3" style="display:block">${esc(s.title)}</span><span class="sa">${esc(firstName(s.artist))}</span><span class="edge">${esc(place(s.address))} ▸ ${dur(s.duration)}</span></span>
+      </button>`).join('');
+  };
+
+  /* ---- mural detail ---- */
+  const renderStop = (id) => {
+    const s = S.find((x) => x.id === id) || S[1];
+    focusId = s.id;
+    const on = playing === s.id && !audio.paused;
+    $('stopView').innerHTML = `
+      <div class="band"><button class="lbl" data-tabgo="murals" style="background:none;border:0;color:var(--paper);min-height:32px;padding:0">◂ All murals</button><span class="edge">STOP ${p2(s.n)} / ${p2(S.length)}</span></div>
+      <div class="gal" tabindex="0" aria-label="Photos of ${esc(s.title)}">${s.images.map((m, i) => `<img src="${img(m)}" alt="${i ? esc(s.title) + ', view ' + (i + 1) : esc(s.title) + ' by ' + esc(s.artist)}" style="background-image:url('${s.lqips[i]}')">`).join('')}</div>
+      <div class="cap" style="padding:6px 18px 0"><span class="edge">${s.images.length > 1 ? s.images.length + ' FRAMES ◂ SWIPE ▸' : '1 FRAME'}</span><span class="edge">PHOTO · WORLD STREET ART HUNTER</span></div>
+      <div class="pad">
+        <p class="lbl">${esc(s.festival)}</p>
+        <p class="h1">${esc(s.title)}</p>
+        <p class="lede">${esc(s.artist)}</p>
+        <div class="cta"><button class="btn" data-play="${esc(s.id)}" aria-pressed="${on}">${on ? ICON.pause : ICON.play}<span><small>Story · ${dur(s.duration)}</small>${on ? 'Pause' : 'Play'}</span></button></div>
+        <div class="box" style="margin-top:16px"><div class="band"><span class="lbl">In brief</span><span class="edge">No. ${p2(s.n)}</span></div><p style="margin:0;padding:12px;font-size:17px">${esc(s.blurb)}</p></div>
+        <details open><summary>Transcript</summary><p class="transcript">${esc(s.narration)}</p></details>
+        <p class="edge" style="margin-top:14px">${esc(s.address.toUpperCase())}, FRANKSTON</p>
+      </div>`;
+  };
+
+  /* ---- map ---- */
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const map = $('map');
+  const line = T.legs.flat().map(([x, y]) => `${x},${y}`).join(' ');
+  map.innerHTML = `<rect width="354" height="300" fill="#fff"/><polyline points="${line}" fill="none" stroke="#0f0f0f" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round"/>
+    <rect x="${T.start[0] - 7}" y="${T.start[1] - 7}" width="14" height="14" fill="#0f0f0f"/>
+    ${S.map((s) => `<g data-pin="${esc(s.id)}"><rect x="${s.xy[0] - 9}" y="${s.xy[1] - 9}" width="18" height="18" fill="#f6f4ef" stroke="#0f0f0f" stroke-width="1.5"/><text x="${s.xy[0]}" y="${s.xy[1] + 4}" text-anchor="middle" font-family="Fjalla One, sans-serif" font-size="10" fill="#0f0f0f">${s.n}</text></g>`).join('')}
+    <circle id="walker" r="6" cx="${T.start[0]}" cy="${T.start[1]}" fill="#E5473F" stroke="#fff" stroke-width="2"/>
+    <text x="8" y="292" font-family="ui-monospace, monospace" font-size="8" fill="rgba(15,15,15,.55)">ROUTE © OPENSTREETMAP CONTRIBUTORS ▸ NOT TO SCALE</text>`;
+  const paintPins = () => S.forEach((s) => {
+    const g = map.querySelector(`[data-pin="${s.id}"]`);
+    const on = heard.has(s.id) || playing === s.id;
+    g.querySelector('rect').setAttribute('fill', on ? '#0f0f0f' : '#f6f4ef');
+    g.querySelector('text').setAttribute('fill', on ? '#f6f4ef' : '#0f0f0f');
+  });
+
+  /* ---- walk panel ---- */
+  const nextStop = () => S.find((s) => !heard.has(s.id));
+  const renderWalk = () => {
+    const status = mode === 'idle' ? ['Not started', 'START ▸ FRANKSTON LIBRARY FORECOURT'] : ['Demo walk', 'SIMULATED ● ON'];
+    $('status').innerHTML = `<span class="lbl">${status[0]}</span><span class="edge">${status[1]}</span>`;
+    const here = playing && S.find((s) => s.id === playing);
+    const n = here || nextStop();
+    $('next').innerHTML = n ? `<button class="box" data-open="${esc(n.id)}"><div class="band"><span class="lbl">${here ? 'You are here' : 'Next stop'} · No. ${p2(n.n)}</span><span class="edge">${here ? 'PLAYING ●' : mode === 'walk' ? 'WALKING ▸' : '—'}</span></div><div class="next"><img src="${img(n.images[0])}" alt=""><span><span class="h3" style="display:block">${esc(n.title)}</span><span class="muted">${esc(firstName(n.artist))}</span></span></div></button>`
+      : `<div class="box"><div class="band"><span class="lbl">Roll complete</span><span class="edge">15 / 15</span></div><p style="margin:0;padding:12px">You've heard every mural. Thanks for walking.</p></div>`;
+    $('ctrl').innerHTML = mode === 'idle'
+      ? `<button class="btn" data-act="gps"><span><small>Begin at the library</small>Start the walk</span></button><button class="btn ghost" data-act="demo">Demo walk</button>`
+      : `<button class="btn sm" data-act="skip">Next mural ▸</button><button class="btn sm ghost" data-act="end">End walk</button>`;
+    $('frames').innerHTML = S.map((s) => `<li class="${heard.has(s.id) ? 'on' : ''} ${playing === s.id ? 'play' : ''}"></li>`).join('');
+    $('heardCount').textContent = `${p2(heard.size)} / ${p2(S.length)} EXP`;
+    $('rows').innerHTML = S.map((s) => `<li><span class="pin ${heard.has(s.id) || playing === s.id ? 'on' : ''}">${heard.has(s.id) ? '✓' : p2(s.n)}</span><button data-open="${esc(s.id)}"><span class="rt">${esc(s.title)}</span><span class="muted">${esc(firstName(s.artist))}</span></button><span class="edge">${playing === s.id ? 'PLAYING' : heard.has(s.id) ? 'HEARD' : ''}</span></li>`).join('');
+    paintPins();
+  };
+
+  /* ---- player ---- */
+  const renderPlayer = () => {
+    const s = playing && S.find((x) => x.id === playing);
+    $('player').hidden = !s;
+    if (!s) return;
+    $('pImg').src = img(s.images[0]);
+    $('pTitle').textContent = s.title;
+    $('pSub').textContent = `STOP ${p2(s.n)} ▸ ${dur(s.duration)}`;
+    $('pBtn').innerHTML = audio.paused ? ICON.play : ICON.pause;
+    $('pBtn').setAttribute('aria-label', audio.paused ? 'Play' : 'Pause');
+  };
+  audio.addEventListener('timeupdate', () => { $('pBar').style.width = audio.duration ? (100 * audio.currentTime / audio.duration) + '%' : '0'; });
+  const refresh = () => { renderWalk(); renderPlayer(); renderStocks(); if ($('stopView').classList.contains('on')) renderStop(focusId); };
+  const play = (id) => {
+    if (playing !== id) { audio.load(S.find((x) => x.id === id)); playing = id; }
+    audio.play().catch(() => toast('Tap play to hear the story.'));
+    refresh();
+  };
+  audio.addEventListener('play', refresh);
+  audio.addEventListener('pause', refresh);
+  audio.addEventListener('ended', () => {
+    if (playing) heard.add(playing);
+    const done = playing; playing = null; refresh();
+    if (mode === 'walk' && done) walkOn();
+  });
+
+  /* ---- the demo walker: follows the real footpath route, one leg per mural ---- */
+  let anim = null;
+  const walker = $('walker');
+  const walkLeg = (i, then) => {
+    const pts = T.legs[i];
+    const segs = pts.slice(1).map((p, k) => Math.hypot(p[0] - pts[k][0], p[1] - pts[k][1]));
+    const total = segs.reduce((a, b) => a + b, 0);
+    const ms = Math.min(4000, 900 + total * 28);
+    const t0 = performance.now();
+    cancelAnimationFrame(anim);
+    const step = (now) => {
+      let d = Math.min(1, (now - t0) / ms) * total, k = 0;
+      while (k < segs.length - 1 && d > segs[k]) { d -= segs[k]; k++; }
+      const f = segs[k] ? Math.min(1, d / segs[k]) : 1;
+      walker.setAttribute('cx', pts[k][0] + (pts[k + 1][0] - pts[k][0]) * f);
+      walker.setAttribute('cy', pts[k][1] + (pts[k + 1][1] - pts[k][1]) * f);
+      if (now - t0 < ms) anim = requestAnimationFrame(step); else then();
+    };
+    anim = requestAnimationFrame(step);
+  };
+  const walkOn = () => {
+    const n = nextStop();
+    if (!n || mode !== 'walk') { if (!n) { mode = 'idle'; toast('Roll complete. Thanks for walking.'); refresh(); } return; }
+    leg = n.n - 1;
+    renderWalk();
+    walkLeg(leg, () => { if (mode !== 'walk') return; if (navigator.vibrate) navigator.vibrate([30, 60, 30]); toast(`Arrived: ${n.title}`); play(n.id); });
+  };
+  const startDemo = () => {
+    heard.clear(); playing = null; audio.stop();
+    walker.setAttribute('cx', T.start[0]); walker.setAttribute('cy', T.start[1]);
+    mode = 'walk'; go('walk'); refresh();
+    audio.stop();
+    walkOn();
+  };
+  const endWalk = () => { mode = 'idle'; cancelAnimationFrame(anim); audio.stop(); playing = null; refresh(); };
+
+  /* ---- events ---- */
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-shot],[data-tab],[data-tabgo],[data-open],[data-play],[data-act],#pBtn');
+    if (!t) return;
+    if (t.dataset.shot) { const n = t.dataset.shot; if (n === 'stop') renderStop(focusId); go(n); }
+    else if (t.dataset.tab || t.dataset.tabgo) go(t.dataset.tab || t.dataset.tabgo);
+    else if (t.dataset.open) { renderStop(t.dataset.open); go('stop'); }
+    else if (t.dataset.play) { const id = t.dataset.play; if (playing === id && !audio.paused) audio.pause(); else play(id); }
+    else if (t.id === 'pBtn') { if (audio.paused) audio.play().catch(() => {}); else audio.pause(); }
+    else if (t.dataset.act === 'demo') startDemo();
+    else if (t.dataset.act === 'gps') { toast('On a phone this follows your location. Here it runs as a demo walk.'); startDemo(); }
+    else if (t.dataset.act === 'skip') {
+      if (mode !== 'walk') return;
+      cancelAnimationFrame(anim);
+      if (playing) { heard.add(playing); audio.stop(); playing = null; refresh(); walkOn(); }
+      else { const n = nextStop(); if (n) { walker.setAttribute('cx', n.xy[0]); walker.setAttribute('cy', n.xy[1]); play(n.id); } }
+    }
+    else if (t.dataset.act === 'end') endWalk();
+  });
+
+  $('heroImg').src = img(S[0].images[0]);
+  $('heroImg').style.backgroundImage = `url('${S[0].lqip}')`;
+  renderStop(focusId);
+  refresh();
+}
+</script>
+</body>
+</html>
