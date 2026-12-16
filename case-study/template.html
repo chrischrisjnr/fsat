@@ -152,31 +152,31 @@ summary{font:17px var(--head);text-transform:uppercase;cursor:pointer;min-height
   <div class="copy">
     <p class="poc">Proof of concept</p>
     <h1 class="title">Walk the <em>walls</em></h1>
-    <p>A self-guided audio tour of Frankston's street art. Walk the city centre, and as you reach each mural, its story starts to play, like an audio guide in a gallery.</p>
-    <p><strong>This is a proof of concept, not a released app.</strong> Tuna Studio built it as a working iOS and Android prototype, with the same code running on the web. It is not an official Frankston City Council product. Mural photos by World Street Art Hunter via Street Art Cities, used here for a non-commercial demo.</p>
+    <p>A self-guided audio tour of Frankston's street art. Each mural's story plays as you reach it, like an audio guide in a gallery.</p>
+    <p><strong>A proof of concept, not a released app.</strong> Not affiliated with Frankston City Council. Photos by World Street Art Hunter via Street Art Cities, used for a non-commercial demo.</p>
 
     <h2>The problem</h2>
-    <p>Frankston has more than 90 murals and an award-winning guided tour. That tour runs on set Sundays at 11am, has to be booked five days ahead, and is called off in heat or heavy rain. The walls are there every day, but someone who turns up on a weekday afternoon has no way to hear the stories behind them.</p>
+    <p>Frankston has more than 90 murals, but its guided tour runs only on set Sundays, must be booked five days ahead and is cancelled in heat or rain.</p>
 
     <h2>The idea</h2>
-    <p>Put the tour in your pocket. Start at the library, put your headphones in and walk. When you come within about 20 metres of a mural, its story plays by itself. If two murals are close together, the next story waits its turn. Every story and photo is in the app, so the walk works without mobile data.</p>
+    <p>Put the tour in your pocket. Walk with headphones in, and each story starts within 20 metres of its wall, even with no signal.</p>
 
     <div class="facts" aria-label="The tour in numbers">
-      <div><b>15</b>murals from five festivals</div>
-      <div><b>2.1 km</b>on real footpaths</div>
-      <div><b>16 min</b>of narrated stories</div>
-      <div><b>20 m</b>from a wall, its story starts</div>
+      <div><b>15</b>murals</div>
+      <div><b>2.1 km</b>on foot</div>
+      <div><b>16 min</b>of stories</div>
+      <div><b>20 m</b>to trigger</div>
     </div>
 
     <h2>Design principles</h2>
     <ol>
-      <li><span>1</span><span><b>Eyes up, phone down.</b> Stories start on arrival, with no buttons to press. In the app they play with the screen locked.</span></li>
-      <li><span>2</span><span><b>Never interrupt.</b> Close murals queue one after another, and a story is dropped if you've walked away before it starts.</span></li>
-      <li><span>3</span><span><b>Forgive the GPS.</b> A story triggers at 22 m and releases at 40 m, and readings worse than ±60 m are ignored, so jitter can't replay a mural.</span></li>
-      <li><span>4</span><span><b>Work with no signal.</b> The route is mapped on real footpaths ahead of time, and the narration and photos ship inside the app.</span></li>
-      <li><span>5</span><span><b>Open to everyone.</b> Free, with a transcript for every stop, keyboard navigation and reduced motion.</span></li>
+      <li><span>1</span><span><b>Eyes up, phone down.</b> Stories play on arrival, even with the screen locked.</span></li>
+      <li><span>2</span><span><b>Never interrupt.</b> Nearby murals wait their turn.</span></li>
+      <li><span>3</span><span><b>Forgive the GPS.</b> Stories start at 22 m, release at 40 m and ignore poor readings.</span></li>
+      <li><span>4</span><span><b>Work offline.</b> The route, stories and photos live in the app.</span></li>
+      <li><span>5</span><span><b>Open to everyone.</b> Free, with a transcript for every stop.</span></li>
     </ol>
-    <p class="small" style="margin-top:22px">Built with Capacitor for iOS and Android. Walking route from OpenStreetMap. Narration written from published council, festival and artist descriptions, and voiced with an open-weight text-to-speech model.</p>
+    <p class="small" style="margin-top:22px">Built with Capacitor. Route from OpenStreetMap. Stories written from published descriptions and voiced by __VOICED__.</p>
   </div>
 
   <div class="proto">
@@ -265,7 +265,7 @@ summary{font:17px var(--head);text-transform:uppercase;cursor:pointer;min-height
               <div class="sec"><span class="lbl">Credits</span><span class="edge">TECHNICAL DATA</span></div>
               <details open><summary>The murals</summary><p class="transcript">By the artists named on each stop, commissioned through Frankston City Council's Big Picture Fest, now the Frankston Street Art Festival.</p></details>
               <details><summary>The photographs</summary><p class="transcript">By World Street Art Hunter, via Street Art Cities. Used here for a non-commercial demo.</p></details>
-              <details><summary>The narration</summary><p class="transcript">Written from published festival, council and artist descriptions, and voiced by an open-weight text-to-speech model. Descriptions of the artworks are interpretive.</p></details>
+              <details><summary>The narration</summary><p class="transcript">Written from published festival, council and artist descriptions, and voiced by __VOICED__. Descriptions of the artworks are interpretive.</p></details>
               <details><summary>The map</summary><p class="transcript">Route data © OpenStreetMap contributors.</p></details>
             </div>
           </section>
