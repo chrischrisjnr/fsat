@@ -66,7 +66,9 @@ footer.site a{font-weight:600;text-underline-offset:4px}
 .ghost{background:transparent;color:var(--ink)!important}
 .sm{min-height:44px;font-size:14px;width:auto}
 .cta{display:flex;flex-direction:column;gap:8px;margin-top:16px}
-.lockup{--cap:34px;display:flex;align-items:flex-start;gap:calc(var(--cap)*.34);margin:16px 0 0}
+.lockwrap{container-type:inline-size;margin:16px 0 0}
+/* Scale the lockup with the screen so the stats never run off the edge. */
+.lockup{--cap:min(34px,calc((100cqi - 4px) / 10.8));display:flex;align-items:flex-start;gap:calc(var(--cap)*.34);margin:0;white-space:nowrap}
 .lockup img{height:calc(var(--cap)*3.324);width:auto;flex:none}
 .lockup i{width:2px;align-self:stretch;background:var(--ink);flex:none}
 .lockup span{display:grid;font:calc(var(--cap)/.735)/calc(var(--cap)*1.12) "League Gothic",var(--head);text-transform:uppercase;margin-top:calc(var(--cap)*-.018)}
@@ -194,11 +196,11 @@ summary{font:17px var(--head);text-transform:uppercase;cursor:pointer;min-height
           <section class="v on" data-v="home" aria-label="Start">
             <div class="pad">
               <p class="lbl" style="margin:6px 0 0">Self-guided audio tour</p>
-              <h2 class="lockup" style="font-weight:400">
+              <div class="lockwrap"><h2 class="lockup" style="font-weight:400">
                 <img src="../public/brand/logotype.svg" alt="Frankston Street Art Walking Tours">
                 <i aria-hidden="true"></i>
                 <span><span id="nMurals">15</span><span>Murals</span><span>2.1 km</span></span>
-              </h2>
+              </h2></div>
               <p class="lede">Walk. Listen. Look up. As you reach each mural in Frankston's laneways, its story starts to play, like an audio guide in a&nbsp;gallery.</p>
               <div class="cta">
                 <button class="btn" data-act="gps"><span><small>Begin at the library</small>Start the walk</span></button>
