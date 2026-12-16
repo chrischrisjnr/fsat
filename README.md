@@ -88,16 +88,28 @@ needs no font at runtime. The web font is loaded only for the live figures in th
 | What | Where | Regenerate |
 | --- | --- | --- |
 | Tour text, coordinates, credits | `data/tour.json` | edit by hand |
-| Narration MP3s | `public/audio/` | `python3 scripts/tts.py --model kokoro-v1.0.onnx --voices voices-v1.0.bin` |
+| Narration MP3s | `public/audio/` | `python3 scripts/tts.py` (Azure, Australian voice; see below) |
 | Walking path between stops | `src/data/walk.json` | `npm run route` (after moving or reordering stops) |
 | Responsive WebP photos | `public/img/murals/` | `node scripts/build-images.mjs <source-photo-dir>` |
 
 A stop can set its own trigger `radius` in metres in `tour.json`. The rooftop water tower uses 15 m
 so it doesn't fire from Station Street below.
 
-Narration is synthesised locally with [Kokoro](https://github.com/thewh1teagle/kokoro-onnx), an
-open-weight TTS model (`pip install kokoro-onnx soundfile`, plus ffmpeg). The script re-voices only
-the stops whose text changed.
+Narration is voiced by an Australian neural voice from [Azure AI Speech](https://learn.microsoft.com/azure/ai-services/speech-service/text-to-speech)
+(`en-AU-NatashaNeural` by default). The whole tour is about 16,000 characters, which fits in the free
+(F0) tier. Create a Speech resource in the Azure portal, then:
+
+```sh
+pip install soundfile numpy          # plus ffmpeg on PATH
+export AZURE_SPEECH_KEY=<key 1 from the resource's Keys and Endpoint page>
+export AZURE_SPEECH_REGION=australiaeast   # the resource's region
+python3 scripts/tts.py                     # or --voice en-AU-WilliamNeural, --only intro,adnate
+```
+
+The script re-voices only the stops whose text, voice or speed changed, and records the voice in
+`src/data/audio.json`, which the app's About screen and the case study use for their credit line.
+`--engine kokoro --model kokoro-v1.0.onnx --voices voices-v1.0.bin` still runs the open-weight
+[Kokoro](https://github.com/thewh1teagle/kokoro-onnx) model locally, with American and British voices.
 
 ## Demo video
 

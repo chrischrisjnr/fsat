@@ -60,7 +60,7 @@ let current = { name: null, cleanup: null };
 const routes = {
   '': () => mount('home', V.homeView({ meta, stops, hero: imageSet('hard-thirteen-0'), heroStop: stopById('hard-thirteen') })),
   murals: () => mount('murals', V.muralsView({ stops, ctx: ctx(), meta })),
-  about: () => mount('about', V.aboutView({ settings: store.state.settings, offline: '', native: isNative })),
+  about: () => mount('about', V.aboutView({ settings: store.state.settings, offline: '', native: isNative, narratedBy: meta.narratedBy })),
   stop: (id) => {
     const stop = stopById(id);
     if (!stop) return navigate('#/murals');

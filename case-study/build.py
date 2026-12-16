@@ -6,7 +6,7 @@
                                          # a self-contained copy (photos copied in, no MP3s;
                                          # the prototype reads transcripts with the browser's voice)
 """
-import argparse, json, math, os, shutil
+import argparse, json, math, os, re, shutil
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 NOTE_RECORDED = ("This is a working prototype. Tap through it. Start the demo walk with your sound on: each mural's "
@@ -31,6 +31,17 @@ def project(walk, W=354, H=300, pad=22, padb=30):
     return lambda lat, lng: [round((lng * k - min(xs)) * sc + ox, 1), round((-lat - min(ys)) * sc + oy, 1)]
 
 
+def narration_credit(entry):
+    """Who voiced the narration, from the manifest scripts/tts.py writes (mirrors src/data/tour.js)."""
+    voice = entry.get('voice', '')
+    engine = entry.get('engine') or ('azure' if re.match(r'^[a-z]{2}-[A-Z]{2}-', voice) else 'kokoro')
+    if engine == 'azure':
+        if voice.startswith('en-AU-'):
+            return 'an Australian voice from Microsoft Azure AI Speech'
+        return 'a neural voice from Microsoft Azure AI Speech'
+    return 'the open-weight Kokoro text-to-speech model'
+
+
 def build(repo, base, img_dir, audio_dir, note):
     tour, audio, images, walk = load(repo)
     proj = project(walk)
@@ -46,7 +57,8 @@ def build(repo, base, img_dir, audio_dir, note):
             'base': base, 'imgDir': img_dir, 'audioDir': audio_dir}
     page = open(os.path.join(HERE, 'template.html')).read()
     return (page.replace('__DATA__', json.dumps(data, ensure_ascii=False).replace('</', '<\\/'))
-                .replace('__BASE__', base).replace('__NOTE__', note)), tour
+                .replace('__BASE__', base).replace('__NOTE__', note)
+                .replace('__VOICED__', narration_credit(audio['intro']))), tour
 
 
 def main():

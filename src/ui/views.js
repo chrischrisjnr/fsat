@@ -340,7 +340,7 @@ export const stopList = (stops, ctx) =>
 
 /* ------------------------------------------------------------------ About */
 
-export const aboutView = ({ settings, offline, native = false }) => html`
+export const aboutView = ({ settings, offline, native = false, narratedBy = 'a text-to-speech voice' }) => html`
   <section class="page">
     <div class="wrap">
       ${sectionLabel('About', 'PROOF OF CONCEPT')}
@@ -389,7 +389,7 @@ export const aboutView = ({ settings, offline, native = false }) => html`
             </details>
             <details>
               <summary>The narration</summary>
-              <p>Written from published festival, council and artist descriptions and voiced by the open-weight Kokoro text-to-speech model. Descriptions of the artworks are interpretive.</p>
+              <p>Written from published festival, council and artist descriptions and voiced by ${narratedBy}. Descriptions of the artworks are interpretive.</p>
             </details>
             <details>
               <summary>The map</summary>

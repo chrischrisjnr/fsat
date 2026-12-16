@@ -37,6 +37,16 @@ export const stopById = (id) => stops.find((s) => s.id === id);
 const walkPath = buildWalkPath(tour.start, stops, walk);
 export const route = walkPath.path;
 
+/** Who voiced the narration, read from the audio manifest that scripts/tts.py writes. */
+export function narrationCredit(entry = audio.intro) {
+  const voice = entry?.voice ?? '';
+  const engine = entry?.engine ?? (/^[a-z]{2}-[A-Z]{2}-/.test(voice) ? 'azure' : 'kokoro');
+  if (engine === 'azure') {
+    return voice.startsWith('en-AU-') ? 'an Australian voice from Microsoft Azure AI Speech' : 'a neural voice from Microsoft Azure AI Speech';
+  }
+  return 'the open-weight Kokoro text-to-speech model';
+}
+
 export const meta = {
   id: tour.id,
   title: tour.title,
@@ -46,6 +56,7 @@ export const meta = {
   outro: tour.outro,
   lengthMetres: walkPath.metres,
   routed: walkPath.routed,
+  narratedBy: narrationCredit(),
 };
 
 /** The next unvisited stop in route order after `fromId` (or the first unvisited). */

@@ -16,7 +16,8 @@ Open it from a local server at the repository root (for example `npx vite` or
 `python3 -m http.server`) and go to `/case-study/`, since it loads files from `../public/`.
 
 `template.html` holds the page; `build.py` fills in the data. After changing a stop in
-`data/tour.json`, run `build.py` again.
+`data/tour.json` or re-voicing the narration with `scripts/tts.py`, run `build.py` again so the
+story lengths and the voice credit match.
 
 Mural photos are by World Street Art Hunter via Street Art Cities. As for the app, get permission
 from the photographer and the artists before publishing this page.
